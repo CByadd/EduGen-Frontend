@@ -24,8 +24,9 @@ function Toast({
 
   return (
     <aside
+      aria-live="polite"
       aria-label="Notification"
-      className="fixed bottom-6 right-6 z-50 animate-bounce duration-150"
+      className="fixed bottom-6 right-6 z-50"
     >
       <div
         className={`flex items-center gap-3 rounded-[8px] border px-4 py-3 shadow-[0_8px_24px_rgba(0,0,0,0.06)] ${

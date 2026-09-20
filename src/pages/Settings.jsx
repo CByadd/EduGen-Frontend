@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { Cpu, Sliders, WifiOff, Check } from "lucide-react";
+import { ArrowLeft, Cpu, Sliders, WifiOff, Check } from "lucide-react";
 import PageContainer from "../components/Layouts/PageContainer";
 import Select from "../components/UI/Select";
 import Button from "../components/UI/Button";
 import { useEduGen } from "../Data/MockData";
 
 function Settings() {
-  const { settings, updateSettings } = useEduGen();
+  const { settings, updateSettings, navigateTo, navParams } = useEduGen();
+  const returnTo = navParams.returnTo;
   const [formData, setFormData] = useState(settings);
 
   const handleSubmit = (e) => {
@@ -17,17 +18,24 @@ function Settings() {
   return (
     <PageContainer maxWidth="max-w-3xl">
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#171A1F]">
-            Settings & System Configuration
-          </h1>
-          <p className="text-sm text-[#5F6672]">
-            Configure local AI models, default assessment parameters, and offline behavior.
-          </p>
+        <div className="flex flex-wrap items-start gap-3">
+          {returnTo && (
+            <Button size="sm" variant="ghost" icon={ArrowLeft} onClick={() => navigateTo(returnTo)}>
+              Back
+            </Button>
+          )}
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-[#171A1F]">
+              Settings & System Configuration
+            </h1>
+            <p className="text-sm text-[#5F6672]">
+              Configure local AI models, default assessment parameters, and offline behavior.
+            </p>
+          </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* AI Model Section (Design System Section 26) */}
+          {/* AI model settings */}
           <div className="rounded-[16px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] space-y-4">
             <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
               <Cpu size={18} className="text-[#3157D5]" />
@@ -152,12 +160,16 @@ function Settings() {
               <Select
                 value={formData.exportFormat}
                 onChange={(e) => setFormData({ ...formData, exportFormat: e.target.value })}
-                options={["PDF Document (.pdf)", "Direct Print", "Plain Text / Word"]}
+                options={[
+                  { value: "PDF", label: "PDF Document (.pdf)" },
+                  { value: "Print", label: "Direct Print" },
+                  { value: "Text", label: "Plain Text / Word" },
+                ]}
               />
             </div>
           </div>
 
-          {/* System & Offline Mode (Design System Section 26 & 40) */}
+          {/* System & offline settings */}
           <div className="rounded-[16px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] space-y-4">
             <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
               <WifiOff size={18} className="text-[#3157D5]" />

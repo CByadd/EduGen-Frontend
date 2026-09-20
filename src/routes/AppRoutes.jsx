@@ -1,4 +1,5 @@
 import AppLayout from "../components/Layouts/AppLayout";
+import Splash from "../pages/Splash";
 import Welcome from "../pages/Welcome";
 import Dashboard from "../pages/Dashboard";
 import Materials from "../pages/Materials";
@@ -15,9 +16,12 @@ import Settings from "../pages/Settings";
 import { useEduGen } from "../Data/MockData";
 
 function AppRoutes() {
-  const { currentPage } = useEduGen();
+  const { currentPage, navigateTo } = useEduGen();
 
-  // Onboarding / Profile Setup standalone view
+  if (currentPage === "splash") {
+    return <Splash onReady={() => navigateTo("dashboard")} />;
+  }
+
   if (currentPage === "welcome") {
     return <Welcome />;
   }

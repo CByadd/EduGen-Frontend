@@ -11,10 +11,20 @@ function ContentPreview() {
     updateMaterialContent,
     updateConfig,
     navigateTo,
+    navParams,
   } = useEduGen();
+  const returnTo = navParams.returnTo || "materials";
+  const completionTarget = navParams.completionTarget || "generate-assessment";
 
   const [isEditing, setIsEditing] = useState(false);
   const [content, setContent] = useState(activeMaterial?.extractedContent || "");
+  const [prevMaterialId, setPrevMaterialId] = useState(activeMaterial?.id);
+
+  if (activeMaterial?.id !== prevMaterialId) {
+    setPrevMaterialId(activeMaterial?.id);
+    setContent(activeMaterial?.extractedContent || "");
+    setIsEditing(false);
+  }
 
   const handleSave = () => {
     if (activeMaterial) {
@@ -33,7 +43,7 @@ function ContentPreview() {
         topic: activeMaterial.topic,
       });
     }
-    navigateTo("generate-assessment");
+    navigateTo(completionTarget);
   };
 
   if (!activeMaterial) {
@@ -42,7 +52,7 @@ function ContentPreview() {
         <div className="rounded-[12px] bg-white p-8 text-center border border-[#E5E7EB]">
           <p className="text-sm text-[#5F6672]">No material selected.</p>
           <div className="mt-4">
-            <Button onClick={() => navigateTo("materials")}>Go to Materials</Button>
+            <Button onClick={() => navigateTo(returnTo)}>Go Back</Button>
           </div>
         </div>
       </PageContainer>
@@ -59,7 +69,7 @@ function ContentPreview() {
               size="sm"
               variant="ghost"
               icon={ArrowLeft}
-              onClick={() => navigateTo("materials")}
+              onClick={() => navigateTo(returnTo)}
             >
               Back
             </Button>
@@ -82,7 +92,7 @@ function ContentPreview() {
           </Button>
         </div>
 
-        {/* Material Meta Summary Card (Section 3 & 16) */}
+        {/* Material summary */}
         <div className="rounded-[12px] border border-[#E5E7EB] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">

@@ -38,12 +38,14 @@ function Modal({
         className={`relative z-10 w-full ${maxWidth} rounded-[16px] border border-[#E5E7EB] bg-white p-6 shadow-[0_20px_50px_rgba(0,0,0,0.10)] transition-all`}
         role="dialog"
         aria-modal="true"
+        aria-labelledby="modal-title"
       >
         <div className="flex items-center justify-between pb-4 border-b border-[#E5E7EB]">
-          <h3 className="text-lg font-semibold text-[#171A1F]">{title}</h3>
+          <h3 id="modal-title" className="text-lg font-semibold text-[#171A1F]">{title}</h3>
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close dialog"
             className="rounded-lg p-1 text-[#8A919C] hover:bg-[#F1F3F5] hover:text-[#171A1F] transition-colors"
           >
             <X size={18} />

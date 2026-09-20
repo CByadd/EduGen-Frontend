@@ -24,7 +24,7 @@ function Dashboard() {
 
   const handleOpenAssessment = (id) => {
     setActiveAssessmentId(id);
-    navigateTo("paper-preview");
+    navigateTo("paper-preview", { returnTo: "dashboard" });
   };
 
   return (
@@ -40,7 +40,7 @@ function Dashboard() {
           </p>
         </div>
 
-        {/* Primary Action Hero Card (Design System Page 13) */}
+        {/* Primary action hero card */}
         <div className="rounded-[16px] border border-[#E5E7EB] bg-gradient-to-r from-white via-white to-[#EEF2FF]/40 p-6 sm:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
           <div className="max-w-xl space-y-3">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#3157D5]">
@@ -66,7 +66,7 @@ function Dashboard() {
           </div>
         </div>
 
-        {/* Statistics Grid (Page 11, 13) */}
+        {/* Overview statistics */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="rounded-[12px] border border-[#E5E7EB] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
             <div className="flex items-center justify-between text-xs text-[#5F6672]">

@@ -234,6 +234,34 @@ export const initialQuestionBank = [
     topic: "Grammar",
     source: "English — Direct & Indirect Speech",
   },
+  {
+    id: "q-8",
+    questionText: "A linear equation in one variable has the highest power of the variable equal to 1.",
+    questionType: "True / False",
+    difficulty: "Easy",
+    marks: 1,
+    options: [],
+    correctAnswer: "True",
+    explanation: "By definition, a linear equation in one variable has degree 1.",
+    subject: "Mathematics",
+    classGrade: "Class 8",
+    topic: "Linear Equations",
+    source: "Mathematics — Linear Equations in One Variable",
+  },
+  {
+    id: "q-9",
+    questionText: "Arteries always carry deoxygenated blood away from the heart.",
+    questionType: "True / False",
+    difficulty: "Medium",
+    marks: 1,
+    options: [],
+    correctAnswer: "False",
+    explanation: "Arteries carry blood away from the heart; pulmonary arteries carry deoxygenated blood, but systemic arteries carry oxygenated blood.",
+    subject: "Science",
+    classGrade: "Class 9",
+    topic: "Human Body",
+    source: "Science — Human Circulatory System",
+  },
 ];
 
 export const initialAssessments = [
@@ -353,5 +381,3 @@ export const initialSettings = {
   exportFormat: "PDF",
   offlineMode: true,
 };
-
-export { EduGenProvider, useEduGen } from "./MockData.jsx";

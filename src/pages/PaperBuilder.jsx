@@ -18,44 +18,42 @@ function PaperBuilder() {
     paperBuilderData,
     setPaperBuilderData,
     questionBank,
+    setQuestionBank,
     assessments,
     setAssessments,
     setActiveAssessmentId,
+    activeAssessmentId,
     navigateTo,
     showToast,
   } = useEduGen();
 
   const [paperMeta, setPaperMeta] = useState({
     paperTitle: paperBuilderData.paperTitle || "HINDUSTHAN SCHOOL",
-    assessmentName: "UNIT ASSESSMENT – 2026",
+    assessmentName: paperBuilderData.assessmentName || "UNIT ASSESSMENT – 2026",
     subject: paperBuilderData.subject || "Mathematics",
     classGrade: paperBuilderData.classGrade || "Class VIII",
     duration: paperBuilderData.duration || "1 Hour",
     instructions: paperBuilderData.instructions || "1. All questions are compulsory.\n2. Write clear and legible answers.\n3. Verify all equations before submission.",
   });
 
-  const [sections, setSections] = useState(
-    paperBuilderData.sections || [
-      {
-        id: "sec-a",
-        name: "Section A — Multiple Choice Questions",
-        marksPerQuestion: 1,
-        questionIds: ["q-1", "q-2"],
-      },
-      {
-        id: "sec-b",
-        name: "Section B — Short Answer",
-        marksPerQuestion: 2,
-        questionIds: ["q-3"],
-      },
-      {
-        id: "sec-c",
-        name: "Section C — Descriptive",
-        marksPerQuestion: 5,
-        questionIds: ["q-4"],
-      },
-    ]
-  );
+  const [sections, setSections] = useState(paperBuilderData.sections || []);
+  const [dragState, setDragState] = useState(null);
+
+  const [prevBuilderData, setPrevBuilderData] = useState(paperBuilderData);
+  if (paperBuilderData !== prevBuilderData) {
+    setPrevBuilderData(paperBuilderData);
+    setPaperMeta({
+      paperTitle: paperBuilderData.paperTitle || "HINDUSTHAN SCHOOL",
+      assessmentName: paperBuilderData.assessmentName || "UNIT ASSESSMENT – 2026",
+      subject: paperBuilderData.subject || "Mathematics",
+      classGrade: paperBuilderData.classGrade || "Class VIII",
+      duration: paperBuilderData.duration || "1 Hour",
+      instructions: paperBuilderData.instructions || "1. All questions are compulsory.\n2. Write clear and legible answers.\n3. Verify all equations before submission.",
+    });
+    if (paperBuilderData.sections) {
+      setSections(paperBuilderData.sections);
+    }
+  }
 
   const getQuestion = (id) => questionBank.find((q) => q.id === id);
 
@@ -123,11 +121,44 @@ function PaperBuilder() {
     showToast("Question removed from section", "info");
   };
 
+  const handleMarksChange = (questionId, marks) => {
+    setQuestionBank(
+      questionBank.map((question) =>
+        question.id === questionId ? { ...question, marks: Math.max(1, Number(marks) || 1) } : question
+      )
+    );
+  };
+
+  const handleDropQuestion = (sectionId, targetIndex) => {
+    if (!dragState) return;
+    setSections((current) => {
+      const sourceSection = current.find((section) => section.id === dragState.sectionId);
+      if (!sourceSection) return current;
+      const movingId = sourceSection.questionIds[dragState.qIndex];
+      return current.map((section) => {
+        let questionIds = section.questionIds.filter((id) => id !== movingId);
+        if (section.id === sectionId) {
+          const insertAt = Math.min(targetIndex, questionIds.length);
+          questionIds = [...questionIds.slice(0, insertAt), movingId, ...questionIds.slice(insertAt)];
+        }
+        return { ...section, questionIds };
+      });
+    });
+    setDragState(null);
+  };
+
   const handleSaveAndPreview = () => {
+    if (!paperMeta.paperTitle.trim() || !paperMeta.assessmentName.trim() || !paperMeta.duration.trim() || !sections.some((section) => section.questionIds.length)) {
+      showToast("Add paper details and at least one question before previewing", "warning");
+      return;
+    }
     const totalMarks = calculateTotalMarks();
+    const questionIds = sections.flatMap((section) => section.questionIds);
+    const existing = assessments.find((assessment) => assessment.id === activeAssessmentId);
     const newAssessment = {
-      id: `asm-${Date.now()}`,
+      id: existing?.id || `asm-${Date.now()}`,
       title: `${paperMeta.subject} — ${paperMeta.assessmentName}`,
+      paperTitle: paperMeta.paperTitle.trim(),
       subject: paperMeta.subject,
       classGrade: paperMeta.classGrade,
       topic: "Comprehensive Syllabus",
@@ -141,14 +172,20 @@ function PaperBuilder() {
         day: "numeric",
         year: "numeric",
       }),
+      currentVersion: "A",
+      versions: {
+        A: questionIds,
+        B: [...questionIds].reverse(),
+        C: questionIds.length > 2 ? [...questionIds.slice(1), questionIds[0]] : [...questionIds],
+      },
       sections,
     };
 
-    setAssessments([newAssessment, ...assessments]);
+    setAssessments([newAssessment, ...assessments.filter((assessment) => assessment.id !== newAssessment.id)]);
     setActiveAssessmentId(newAssessment.id);
     setPaperBuilderData({ ...paperMeta, sections });
     showToast("Question paper assembled and saved", "success");
-    navigateTo("paper-preview");
+    navigateTo("paper-preview", { returnTo: "paper-builder" });
   };
 
   return (
@@ -210,7 +247,7 @@ function PaperBuilder() {
               <Select
                 value={paperMeta.subject}
                 onChange={(e) => setPaperMeta({ ...paperMeta, subject: e.target.value })}
-                options={["Mathematics", "Science", "English", "Social Science"]}
+                options={["Mathematics", "Science", "English", "Social Science", "Hindi"]}
               />
             </div>
 
@@ -242,7 +279,7 @@ function PaperBuilder() {
           />
         </div>
 
-        {/* Sections Builder (Design System Section 22) */}
+        {/* Sections list */}
         <div className="space-y-4">
           {sections.map((section) => {
             const sectionQuestions = section.questionIds.map(getQuestion).filter(Boolean);
@@ -298,7 +335,11 @@ function PaperBuilder() {
                     {sectionQuestions.map((q, qIdx) => (
                       <div
                         key={q.id}
-                        className="flex items-center justify-between gap-3 rounded-[8px] border border-[#E5E7EB] bg-[#F7F8FA] p-3 text-xs"
+                        draggable
+                        onDragStart={() => setDragState({ sectionId: section.id, qIndex: qIdx })}
+                        onDragOver={(event) => event.preventDefault()}
+                        onDrop={() => handleDropQuestion(section.id, qIdx)}
+                        className="flex items-center justify-between gap-3 rounded-[8px] border border-[#E5E7EB] bg-[#F7F8FA] p-3 text-xs cursor-grab"
                       >
                         <div className="flex items-center gap-3 flex-1 min-w-0">
                           <span className="font-bold text-[#171A1F] shrink-0">
@@ -310,9 +351,15 @@ function PaperBuilder() {
                           <Badge variant="neutral" size="sm" className="shrink-0">
                             {q.questionType}
                           </Badge>
-                          <span className="text-xs font-semibold text-[#5F6672] shrink-0">
-                            [{q.marks || section.marksPerQuestion || 1} M]
-                          </span>
+                          <input
+                            type="number"
+                            min="1"
+                            max="20"
+                            value={q.marks || section.marksPerQuestion || 1}
+                            onChange={(e) => handleMarksChange(q.id, e.target.value)}
+                            className="w-14 rounded border border-[#E5E7EB] bg-white px-1.5 py-1 text-xs font-semibold text-[#5F6672]"
+                            aria-label="Question marks"
+                          />
                         </div>
 
                         {/* Order & Remove Controls */}

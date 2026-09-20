@@ -5,6 +5,7 @@ import AssessmentCard from "../components/edugen/AssessmentCard";
 import Button from "../components/UI/Button";
 import Input from "../components/UI/Input";
 import Select from "../components/UI/Select";
+import Modal from "../components/UI/Modal";
 import { useEduGen } from "../Data/MockData";
 
 function Assessments() {
@@ -12,6 +13,7 @@ function Assessments() {
     assessments,
     setAssessments,
     setActiveAssessmentId,
+    loadAssessmentIntoBuilder,
     navigateTo,
     showToast,
   } = useEduGen();
@@ -29,13 +31,15 @@ function Assessments() {
     return matchesSearch && matchesStatus && matchesSubject;
   });
 
+  const [deleteId, setDeleteId] = useState(null);
+
   const handleOpen = (asm) => {
     setActiveAssessmentId(asm.id);
-    navigateTo("paper-preview");
+    navigateTo("paper-preview", { returnTo: "assessments" });
   };
 
   const handleEdit = (asm) => {
-    setActiveAssessmentId(asm.id);
+    loadAssessmentIntoBuilder(asm);
     navigateTo("paper-builder");
   };
 
@@ -56,8 +60,14 @@ function Assessments() {
   };
 
   const handleDelete = (id) => {
-    setAssessments(assessments.filter((a) => a.id !== id));
+    setDeleteId(id);
+  };
+
+  const confirmDelete = () => {
+    if (!deleteId) return;
+    setAssessments(assessments.filter((a) => a.id !== deleteId));
     showToast("Assessment deleted", "warning");
+    setDeleteId(null);
   };
 
   return (
@@ -152,6 +162,23 @@ function Assessments() {
             ))}
           </div>
         )}
+        <Modal
+          isOpen={Boolean(deleteId)}
+          onClose={() => setDeleteId(null)}
+          title="Delete assessment"
+          footer={
+            <>
+              <Button variant="ghost" onClick={() => setDeleteId(null)}>
+                Cancel
+              </Button>
+              <Button variant="destructive" onClick={confirmDelete}>
+                Delete
+              </Button>
+            </>
+          }
+        >
+          <p>This will remove the assessment from the local workspace. This cannot be undone.</p>
+        </Modal>
       </div>
     </PageContainer>
   );

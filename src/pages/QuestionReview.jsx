@@ -8,23 +8,21 @@ function QuestionReview() {
   const {
     generatedQuestions,
     approveQuestion,
+    approveAllQuestions,
     updateGeneratedQuestion,
     deleteGeneratedQuestion,
     regenerateSingleQuestion,
     currentConfig,
     navigateTo,
-    showToast,
+    preparePaperBuilder,
   } = useEduGen();
 
   const handleApproveAll = () => {
-    generatedQuestions.forEach((q) => {
-      if (!q.approved) approveQuestion(q.id);
-    });
-    showToast("All questions approved", "success");
+    if (generatedQuestions.length) approveAllQuestions();
   };
 
   const handleProceedToBuilder = () => {
-    navigateTo("paper-builder");
+    preparePaperBuilder();
   };
 
   return (
@@ -63,6 +61,7 @@ function QuestionReview() {
               variant="primary"
               icon={ArrowRight}
               onClick={handleProceedToBuilder}
+              disabled={generatedQuestions.length === 0 || generatedQuestions.some((question) => !question.approved)}
             >
               Assemble Question Paper
             </Button>
@@ -130,6 +129,7 @@ function QuestionReview() {
               size="lg"
               icon={ArrowRight}
               onClick={handleProceedToBuilder}
+              disabled={generatedQuestions.some((question) => !question.approved)}
             >
               Assemble Question Paper
             </Button>

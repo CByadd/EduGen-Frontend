@@ -8,7 +8,8 @@ import TextArea from "../components/UI/TextArea";
 import { useEduGen } from "../Data/MockData";
 
 function AddMaterial() {
-  const { addMaterial, materials, navigateTo } = useEduGen();
+  const { addMaterial, materials, setSelectedMaterialId, navigateTo, navParams, showToast } = useEduGen();
+  const returnTo = navParams.returnTo || "materials";
 
   const [sourceType, setSourceType] = useState("upload-pdf"); // 'upload-pdf' | 'upload-docx' | 'paste-text' | 'existing'
   const [title, setTitle] = useState("");
@@ -22,6 +23,13 @@ function AddMaterial() {
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
+      const expectedExtension = sourceType === "upload-docx" ? ".docx" : ".pdf";
+      if (!file.name.toLowerCase().endsWith(expectedExtension) || file.size > 50 * 1024 * 1024) {
+        e.target.value = "";
+        setFileName("");
+        showToast(`Choose a ${expectedExtension.toUpperCase().slice(1)} file up to 50 MB`, "error");
+        return;
+      }
       setFileName(file.name);
       if (!title) {
         setTitle(file.name.replace(/\.[^/.]+$/, ""));
@@ -33,7 +41,17 @@ function AddMaterial() {
     e.preventDefault();
 
     if (sourceType === "existing") {
-      navigateTo("content-preview");
+      if (!materials.some((material) => material.id === selectedExistingId)) {
+        showToast("Select an existing learning material", "error");
+        return;
+      }
+      setSelectedMaterialId(selectedExistingId);
+      navigateTo("content-preview", { returnTo: "add-material", completionTarget: returnTo });
+      return;
+    }
+
+    if ((sourceType === "upload-pdf" || sourceType === "upload-docx") && !fileName) {
+      showToast("Choose a file before processing the material", "error");
       return;
     }
 
@@ -44,7 +62,7 @@ function AddMaterial() {
 
     const wordCount = defaultContent.trim().split(/\s+/).filter(Boolean).length;
 
-    addMaterial({
+    const material = addMaterial({
       title: title || `${subject} - ${topic || "New Chapter"}`,
       fileName: fileName || `${title || "document"}.${sourceType === "upload-docx" ? "docx" : "pdf"}`,
       fileType: sourceType === "upload-docx" ? "DOCX" : sourceType === "paste-text" ? "TEXT" : "PDF",
@@ -56,7 +74,9 @@ function AddMaterial() {
       extractedContent: defaultContent,
     });
 
-    navigateTo("content-preview");
+    if (material) {
+      navigateTo("content-preview", { returnTo: "add-material", completionTarget: returnTo });
+    }
   };
 
   return (
@@ -67,9 +87,9 @@ function AddMaterial() {
             size="sm"
             variant="ghost"
             icon={ArrowLeft}
-            onClick={() => navigateTo("materials")}
+            onClick={() => navigateTo(returnTo)}
           >
-            Back to Materials
+            Back
           </Button>
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-[#171A1F]">
@@ -83,7 +103,7 @@ function AddMaterial() {
 
         <div className="rounded-[16px] border border-[#E5E7EB] bg-white p-6 sm:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Source Selection Tabs (Design System Section 15) */}
+            {/* Source selection */}
             <div className="space-y-2">
               <label className="block text-sm font-medium text-[#171A1F]">
                 Material Source

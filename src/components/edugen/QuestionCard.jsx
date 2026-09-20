@@ -17,8 +17,42 @@ function QuestionCard({
   showActions = true,
 }) {
   const [isEditing, setIsEditing] = useState(false);
-  const [editedText, setEditedText] = useState(question.questionText);
-  const [editedAnswer, setEditedAnswer] = useState(question.correctAnswer);
+  const [draft, setDraft] = useState({
+    questionText: question.questionText,
+    correctAnswer: question.correctAnswer,
+    explanation: question.explanation || "",
+    difficulty: question.difficulty,
+    marks: question.marks,
+    questionType: question.questionType,
+    options: question.options?.length
+      ? question.options
+      : [
+          { id: "A", text: "" },
+          { id: "B", text: "" },
+          { id: "C", text: "" },
+          { id: "D", text: "" },
+        ],
+  });
+
+  const handleStartEdit = () => {
+    setDraft({
+      questionText: question.questionText,
+      correctAnswer: question.correctAnswer,
+      explanation: question.explanation || "",
+      difficulty: question.difficulty,
+      marks: question.marks,
+      questionType: question.questionType,
+      options: question.options?.length
+        ? question.options
+        : [
+            { id: "A", text: "" },
+            { id: "B", text: "" },
+            { id: "C", text: "" },
+            { id: "D", text: "" },
+          ],
+    });
+    setIsEditing(true);
+  };
 
   const getDifficultyVariant = (diff) => {
     switch (diff?.toLowerCase()) {
@@ -35,8 +69,13 @@ function QuestionCard({
   const handleSaveEdit = () => {
     if (onEdit) {
       onEdit(question.id, {
-        questionText: editedText,
-        correctAnswer: editedAnswer,
+        questionText: draft.questionText,
+        correctAnswer: draft.correctAnswer,
+        explanation: draft.explanation,
+        difficulty: draft.difficulty,
+        marks: Math.max(1, Number(draft.marks) || 1),
+        questionType: draft.questionType,
+        options: draft.questionType === "MCQ" ? draft.options : [],
       });
     }
     setIsEditing(false);
@@ -91,19 +130,84 @@ function QuestionCard({
             <div>
               <label className="block text-xs font-medium text-[#5F6672] mb-1">Question Content</label>
               <textarea
-                value={editedText}
-                onChange={(e) => setEditedText(e.target.value)}
+                value={draft.questionText}
+                onChange={(e) => setDraft({ ...draft, questionText: e.target.value })}
                 rows={3}
                 className="w-full rounded-[8px] border border-[#E5E7EB] p-2.5 text-sm text-[#171A1F] focus:border-[#3157D5] focus:ring-2 focus:ring-[#EEF2FF] outline-none"
               />
             </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label className="text-xs font-medium text-[#5F6672]">
+                Type
+                <select
+                  value={draft.questionType}
+                  onChange={(e) => setDraft({ ...draft, questionType: e.target.value })}
+                  className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] p-2 text-sm text-[#171A1F]"
+                >
+                  <option>MCQ</option>
+                  <option>Short Answer</option>
+                  <option>True / False</option>
+                  <option>Descriptive</option>
+                </select>
+              </label>
+              <label className="text-xs font-medium text-[#5F6672]">
+                Difficulty
+                <select
+                  value={draft.difficulty}
+                  onChange={(e) => setDraft({ ...draft, difficulty: e.target.value })}
+                  className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] p-2 text-sm text-[#171A1F]"
+                >
+                  <option>Easy</option>
+                  <option>Medium</option>
+                  <option>Hard</option>
+                </select>
+              </label>
+              <label className="text-xs font-medium text-[#5F6672]">
+                Marks
+                <input
+                  type="number"
+                  min="1"
+                  max="20"
+                  value={draft.marks}
+                  onChange={(e) => setDraft({ ...draft, marks: e.target.value })}
+                  className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] p-2 text-sm text-[#171A1F]"
+                />
+              </label>
+            </div>
+            {draft.questionType === "MCQ" && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {draft.options.map((option, optionIndex) => (
+                  <input
+                    key={option.id}
+                    value={option.text}
+                    placeholder={`Option ${option.id}`}
+                    onChange={(e) => {
+                      const options = draft.options.map((item, index) =>
+                        index === optionIndex ? { ...item, text: e.target.value } : item
+                      );
+                      setDraft({ ...draft, options });
+                    }}
+                    className="w-full rounded-[8px] border border-[#E5E7EB] p-2 text-sm text-[#171A1F]"
+                  />
+                ))}
+              </div>
+            )}
             <div>
               <label className="block text-xs font-medium text-[#5F6672] mb-1">Correct Answer</label>
               <input
                 type="text"
-                value={editedAnswer}
-                onChange={(e) => setEditedAnswer(e.target.value)}
+                value={draft.correctAnswer}
+                onChange={(e) => setDraft({ ...draft, correctAnswer: e.target.value })}
                 className="w-full rounded-[8px] border border-[#E5E7EB] p-2 text-sm text-[#171A1F] focus:border-[#3157D5] focus:ring-2 focus:ring-[#EEF2FF] outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#5F6672] mb-1">Explanation</label>
+              <textarea
+                rows={2}
+                value={draft.explanation}
+                onChange={(e) => setDraft({ ...draft, explanation: e.target.value })}
+                className="w-full rounded-[8px] border border-[#E5E7EB] p-2.5 text-sm text-[#171A1F]"
               />
             </div>
             <div className="flex justify-end gap-2 pt-1">
@@ -183,7 +287,7 @@ function QuestionCard({
                 size="sm"
                 variant="ghost"
                 icon={Edit2}
-                onClick={() => setIsEditing(true)}
+                onClick={handleStartEdit}
               >
                 Edit
               </Button>

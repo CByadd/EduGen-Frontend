@@ -1,11 +1,24 @@
-import { useState } from "react";
-import { Bell, Menu, User, ChevronDown } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Bell, Menu, PanelLeftClose, PanelLeftOpen, User, ChevronDown } from "lucide-react";
 import { useEduGen } from "../../Data/MockData";
 
-function Header({ onToggleSidebar }) {
+function Header({ onToggleSidebar, onToggleSidebarCollapse, sidebarCollapsed }) {
   const { currentPage, teacherProfile, navigateTo } = useEduGen();
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notificationsRead, setNotificationsRead] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const handleClick = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setProfileOpen(false);
+        setNotificationsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, []);
 
   const getPageTitle = (page) => {
     switch (page) {
@@ -48,9 +61,19 @@ function Header({ onToggleSidebar }) {
         <button
           type="button"
           onClick={onToggleSidebar}
+          aria-label="Open navigation menu"
           className="rounded-lg p-2 text-[#5F6672] hover:bg-[#F1F3F5] md:hidden"
         >
           <Menu size={20} />
+        </button>
+        <button
+          type="button"
+          onClick={onToggleSidebarCollapse}
+          aria-label={sidebarCollapsed ? "Expand navigation" : "Collapse navigation"}
+          title={sidebarCollapsed ? "Expand navigation" : "Collapse navigation"}
+          className="hidden rounded-lg p-2 text-[#5F6672] transition-colors hover:bg-[#F1F3F5] md:inline-flex"
+        >
+          {sidebarCollapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
         </button>
         <h1 className="text-lg font-semibold text-[#171A1F]">
           {getPageTitle(currentPage)}
@@ -58,7 +81,7 @@ function Header({ onToggleSidebar }) {
       </div>
 
       {/* Right: Offline Indicator, Notifications, Teacher Profile */}
-      <div className="flex items-center gap-3 sm:gap-4">
+      <div ref={menuRef} className="flex items-center gap-3 sm:gap-4">
         {/* Offline Badge */}
         <div className="hidden sm:flex items-center gap-1.5 rounded-full bg-[#EAF7ED] px-3 py-1 text-xs font-medium text-[#218739] border border-[#C8EAD0]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#218739]" />
@@ -70,18 +93,28 @@ function Header({ onToggleSidebar }) {
           <button
             type="button"
             onClick={() => setNotificationsOpen(!notificationsOpen)}
+            aria-expanded={notificationsOpen}
+            aria-label="Toggle notifications"
             className="relative rounded-lg p-2 text-[#5F6672] hover:bg-[#F1F3F5] hover:text-[#171A1F] transition-colors"
             title="Notifications"
           >
             <Bell size={18} />
-            <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#3157D5]" />
+            {!notificationsRead && (
+              <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#3157D5]" />
+            )}
           </button>
 
           {notificationsOpen && (
             <div className="absolute right-0 mt-2 w-72 rounded-[12px] border border-[#E5E7EB] bg-white p-4 shadow-[0_8px_24px_rgba(0,0,0,0.06)] z-50">
               <div className="flex items-center justify-between pb-2 border-b border-[#E5E7EB]">
                 <span className="text-xs font-semibold text-[#171A1F]">Notifications</span>
-                <span className="text-[11px] text-[#3157D5]">Mark all read</span>
+                <button
+                  type="button"
+                  onClick={() => setNotificationsRead(true)}
+                  className="text-[11px] text-[#3157D5]"
+                >
+                  Mark all read
+                </button>
               </div>
               <div className="mt-2 space-y-2">
                 <div className="rounded-md bg-[#F7F8FA] p-2 text-xs text-[#5F6672]">
@@ -102,6 +135,8 @@ function Header({ onToggleSidebar }) {
           <button
             type="button"
             onClick={() => setProfileOpen(!profileOpen)}
+            aria-expanded={profileOpen}
+            aria-label="Open teacher profile menu"
             className="flex items-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs font-medium text-[#171A1F] hover:bg-[#F1F3F5] transition-colors"
           >
             <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EEF2FF] text-[#3157D5]">
@@ -126,7 +161,7 @@ function Header({ onToggleSidebar }) {
               <button
                 type="button"
                 onClick={() => {
-                  navigateTo("welcome");
+                  navigateTo("welcome", { returnTo: currentPage });
                   setProfileOpen(false);
                 }}
                 className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs text-[#5F6672] hover:bg-[#F1F3F5] hover:text-[#171A1F]"
@@ -136,7 +171,7 @@ function Header({ onToggleSidebar }) {
               <button
                 type="button"
                 onClick={() => {
-                  navigateTo("settings");
+                  navigateTo("settings", { returnTo: currentPage });
                   setProfileOpen(false);
                 }}
                 className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs text-[#5F6672] hover:bg-[#F1F3F5] hover:text-[#171A1F]"

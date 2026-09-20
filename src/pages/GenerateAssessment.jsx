@@ -1,4 +1,4 @@
-import { Sparkles, FileText, Plus, Minus } from "lucide-react";
+import { Sparkles, FileText, Plus, Minus, Check } from "lucide-react";
 import PageContainer from "../components/Layouts/PageContainer";
 import FormField from "../components/UI/FormField";
 import Select from "../components/UI/Select";
@@ -50,21 +50,20 @@ function GenerateAssessment() {
   return (
     <PageContainer maxWidth="max-w-3xl">
       <div className="space-y-6">
-        {/* Step Indicator (Design System Section 17) */}
         <div className="rounded-[12px] border border-[#E5E7EB] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
           <div className="flex items-center justify-between text-xs font-semibold text-[#8A919C]">
-            <div className="flex items-center gap-2 text-[#3157D5]">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#3157D5] text-white text-[11px]">
-                1
+            <div className="flex items-center gap-2 text-[#218739]">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#EAF7ED] text-[#218739]">
+                <Check size={13} strokeWidth={3} aria-hidden="true" />
               </span>
-              <span>Content</span>
+              <span>Content selected</span>
             </div>
-            <div className="h-0.5 flex-1 bg-[#EEF2FF] mx-3" />
-            <div className="flex items-center gap-2 text-[#3157D5]">
+            <div className="h-0.5 flex-1 bg-[#D7EFDD] mx-3" />
+            <div className="flex items-center gap-2 text-[#3157D5]" aria-current="step">
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#3157D5] text-white text-[11px]">
                 2
               </span>
-              <span>Questions Config</span>
+              <span>Configure questions</span>
             </div>
             <div className="h-0.5 flex-1 bg-[#E5E7EB] mx-3" />
             <div className="flex items-center gap-2 text-[#8A919C]">
@@ -76,7 +75,6 @@ function GenerateAssessment() {
           </div>
         </div>
 
-        {/* Selected Learning Material Card (Section 17) */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <label className="text-sm font-semibold text-[#171A1F]">
@@ -84,7 +82,7 @@ function GenerateAssessment() {
             </label>
             <button
               type="button"
-              onClick={() => navigateTo("add-material")}
+              onClick={() => navigateTo("add-material", { returnTo: "generate-assessment" })}
               className="text-xs font-medium text-[#3157D5] hover:underline flex items-center gap-1"
             >
               <Plus size={14} /> Add New Material
@@ -119,11 +117,10 @@ function GenerateAssessment() {
           </div>
         </div>
 
-        {/* Assessment Settings / Question Configuration (Section 18) */}
         <div className="rounded-[16px] border border-[#E5E7EB] bg-white p-6 sm:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.04)] space-y-6">
           <div>
             <h2 className="text-lg font-semibold text-[#171A1F]">
-              Assessment Configuration
+              Step 2: Configure Questions
             </h2>
             <p className="text-xs text-[#5F6672] mt-0.5">
               Specify question distribution, difficulty, and criteria for the local model.

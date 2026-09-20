@@ -3,13 +3,13 @@ import PaperPreviewComponent from "../components/edugen/PaperPreview";
 import { useEduGen } from "../Data/MockData";
 
 function PaperPreview() {
-  const { activeAssessment, navigateTo } = useEduGen();
+  const { activeAssessment, navigateTo, navParams } = useEduGen();
 
   return (
     <PageContainer maxWidth="max-w-4xl">
       <PaperPreviewComponent
         assessment={activeAssessment}
-        onBack={() => navigateTo("paper-builder")}
+        onBack={() => navigateTo(navParams.returnTo || "assessments")}
       />
     </PageContainer>
   );

@@ -10,17 +10,23 @@ import FormField from "../components/UI/FormField";
 import { useEduGen } from "../Data/MockData";
 
 function QuestionBank() {
-  const { questionBank, addQuestionToBank, navigateTo, showToast } = useEduGen();
+  const {
+    questionBank,
+    addQuestionToBank,
+    addQuestionsToPaper,
+    navigateTo,
+    showToast,
+  } = useEduGen();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [subjectFilter, setSubjectFilter] = useState("all");
   const [classFilter, setClassFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
   const [difficultyFilter, setDifficultyFilter] = useState("all");
+  const [topicFilter, setTopicFilter] = useState("all");
   const [selectedIds, setSelectedIds] = useState([]);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
-  // New Question Form state
   const [newQuestion, setNewQuestion] = useState({
     questionText: "",
     questionType: "MCQ",
@@ -47,8 +53,9 @@ function QuestionBank() {
     const matchesClass = classFilter === "all" || q.classGrade === classFilter;
     const matchesType = typeFilter === "all" || q.questionType === typeFilter;
     const matchesDiff = difficultyFilter === "all" || q.difficulty === difficultyFilter;
+    const matchesTopic = topicFilter === "all" || q.topic === topicFilter;
 
-    return matchesSearch && matchesSubject && matchesClass && matchesType && matchesDiff;
+    return matchesSearch && matchesSubject && matchesClass && matchesType && matchesDiff && matchesTopic;
   });
 
   const handleToggleSelect = (id) => {
@@ -70,17 +77,20 @@ function QuestionBank() {
       showToast("Please select at least one question first", "warning");
       return;
     }
-    showToast(`Added ${selectedIds.length} questions to Paper Builder`, "success");
-    navigateTo("paper-builder");
+    if (addQuestionsToPaper(selectedIds)) navigateTo("paper-builder");
   };
 
   const handleSaveNewQuestion = (e) => {
     e.preventDefault();
-    addQuestionToBank({
+    const saved = addQuestionToBank({
       ...newQuestion,
       id: `q-${Date.now()}`,
       marks: Number(newQuestion.marks),
+      classGrade: newQuestion.classGrade,
+      topic: newQuestion.topic,
+      explanation: newQuestion.explanation,
     });
+    if (!saved) return;
     setIsAddModalOpen(false);
     setNewQuestion({
       questionText: "",
@@ -134,8 +144,8 @@ function QuestionBank() {
           </div>
         </div>
 
-        {/* Filters Bar (Page-wise Requirements Section 8) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 rounded-[12px] border border-[#E5E7EB] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        {/* Search and filters */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 rounded-[12px] border border-[#E5E7EB] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
           <Input
             placeholder="Search questions..."
             value={searchQuery}
@@ -151,6 +161,8 @@ function QuestionBank() {
               { value: "Mathematics", label: "Mathematics" },
               { value: "Science", label: "Science" },
               { value: "English", label: "English" },
+              { value: "Social Science", label: "Social Science" },
+              { value: "Hindi", label: "Hindi" },
             ]}
           />
 
@@ -159,9 +171,23 @@ function QuestionBank() {
             onChange={(e) => setClassFilter(e.target.value)}
             options={[
               { value: "all", label: "All Classes" },
+              { value: "Class 6", label: "Class 6" },
+              { value: "Class 7", label: "Class 7" },
               { value: "Class 8", label: "Class 8" },
               { value: "Class 9", label: "Class 9" },
               { value: "Class 10", label: "Class 10" },
+            ]}
+          />
+
+          <Select
+            value={topicFilter}
+            onChange={(e) => setTopicFilter(e.target.value)}
+            options={[
+              { value: "all", label: "All Topics" },
+              ...[...new Set(questionBank.map((question) => question.topic).filter(Boolean))].map((topic) => ({
+                value: topic,
+                label: topic,
+              })),
             ]}
           />
 
@@ -172,6 +198,7 @@ function QuestionBank() {
               { value: "all", label: "All Types" },
               { value: "MCQ", label: "MCQ" },
               { value: "Short Answer", label: "Short Answer" },
+              { value: "True / False", label: "True / False" },
               { value: "Descriptive", label: "Descriptive" },
             ]}
           />
@@ -222,6 +249,7 @@ function QuestionBank() {
                 selectable
                 selected={selectedIds.includes(q.id)}
                 onToggleSelect={handleToggleSelect}
+                onEdit={(id, updated) => addQuestionToBank({ ...q, ...updated, id })}
                 onAddToPaper={() => {
                   if (!selectedIds.includes(q.id)) {
                     setSelectedIds([...selectedIds, q.id]);
@@ -243,13 +271,13 @@ function QuestionBank() {
               <Button variant="ghost" onClick={() => setIsAddModalOpen(false)}>
                 Cancel
               </Button>
-              <Button variant="primary" onClick={handleSaveNewQuestion}>
+              <Button variant="primary" type="submit" form="add-question-form">
                 Save Question
               </Button>
             </>
           }
         >
-          <div className="space-y-4">
+          <form id="add-question-form" onSubmit={handleSaveNewQuestion} className="space-y-4">
             <FormField
               id="newQText"
               label="Question Text"
@@ -271,7 +299,7 @@ function QuestionBank() {
                   onChange={(e) =>
                     setNewQuestion({ ...newQuestion, questionType: e.target.value })
                   }
-                  options={["MCQ", "Short Answer", "Descriptive"]}
+                  options={["MCQ", "Short Answer", "True / False", "Descriptive"]}
                 />
               </div>
 
@@ -295,7 +323,7 @@ function QuestionBank() {
                   onChange={(e) =>
                     setNewQuestion({ ...newQuestion, subject: e.target.value })
                   }
-                  options={["Mathematics", "Science", "English"]}
+                  options={["Mathematics", "Science", "English", "Social Science", "Hindi"]}
                 />
               </div>
 
@@ -315,6 +343,46 @@ function QuestionBank() {
             </div>
 
             <FormField
+              id="newQTopic"
+              label="Topic"
+              placeholder="e.g. Linear Equations"
+              value={newQuestion.topic}
+              onChange={(e) =>
+                setNewQuestion({ ...newQuestion, topic: e.target.value })
+              }
+            />
+
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-[#171A1F]">Class / Grade</label>
+              <Select
+                value={newQuestion.classGrade}
+                onChange={(e) =>
+                  setNewQuestion({ ...newQuestion, classGrade: e.target.value })
+                }
+                options={["Class 6", "Class 7", "Class 8", "Class 9", "Class 10"]}
+              />
+            </div>
+
+            {newQuestion.questionType === "MCQ" && (
+              <div className="grid grid-cols-2 gap-2">
+                {newQuestion.options.map((option, index) => (
+                  <FormField
+                    key={option.id}
+                    id={`option-${option.id}`}
+                    label={`Option ${option.id}`}
+                    value={option.text}
+                    onChange={(e) => {
+                      const options = newQuestion.options.map((item, optionIndex) =>
+                        optionIndex === index ? { ...item, text: e.target.value } : item
+                      );
+                      setNewQuestion({ ...newQuestion, options });
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+
+            <FormField
               id="newQAnswer"
               label="Correct Answer / Key"
               placeholder="Correct answer"
@@ -324,7 +392,19 @@ function QuestionBank() {
               }
               required
             />
-          </div>
+
+            <FormField
+              id="newQExplanation"
+              label="Explanation"
+              placeholder="How the answer is marked"
+              value={newQuestion.explanation}
+              onChange={(e) =>
+                setNewQuestion({ ...newQuestion, explanation: e.target.value })
+              }
+              multiline
+              rows={2}
+            />
+          </form>
         </Modal>
       </div>
     </PageContainer>

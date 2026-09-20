@@ -88,6 +88,8 @@ function Materials() {
             onChange={(e) => setClassFilter(e.target.value)}
             options={[
               { value: "all", label: "All Classes" },
+              { value: "Class 6", label: "Class 6" },
+              { value: "Class 7", label: "Class 7" },
               { value: "Class 8", label: "Class 8" },
               { value: "Class 9", label: "Class 9" },
               { value: "Class 10", label: "Class 10" },
@@ -98,7 +100,6 @@ function Materials() {
         {/* Materials Grid or Empty State */}
         {filteredMaterials.length === 0 ? (
           <div className="rounded-[16px] border border-dashed border-[#D1D5DB] bg-white p-12 text-center">
-            {/* Design System Page 23: Minimal line illustration for empty state */}
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F7F8FA] text-[#8A919C] mb-3">
               <BookOpen size={24} />
             </div>

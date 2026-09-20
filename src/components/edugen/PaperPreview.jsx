@@ -1,12 +1,18 @@
 import { useState } from "react";
-import { Download, Printer, Save, ArrowLeft } from "lucide-react";
+import { Download, Printer, Save, ArrowLeft, Shuffle } from "lucide-react";
 import QuestionPaperPreview from "./QuestionPaperPreview";
 import Button from "../UI/Button";
 import Tabs from "../UI/Tabs";
 import { useEduGen } from "../../Data/MockData";
 
 function PaperPreview({ assessment, onBack }) {
-  const { teacherProfile, questionBank, showToast } = useEduGen();
+  const {
+    teacherProfile,
+    questionBank,
+    showToast,
+    updateAssessmentStatus,
+    generateAssessmentVersion,
+  } = useEduGen();
   const [activeVersion, setActiveVersion] = useState("A");
 
   const versions = [
@@ -20,18 +26,25 @@ function PaperPreview({ assessment, onBack }) {
   };
 
   const handleExportPDF = () => {
-    showToast(`Exporting ${assessment?.title || "Assessment"} (Version ${activeVersion}) as PDF...`, "info");
-    setTimeout(() => {
-      showToast("PDF exported successfully to local downloads", "success");
-    }, 1200);
+    updateAssessmentStatus(assessment?.id, "Exported");
+    showToast("Use your browser's Save as PDF option in the print dialog", "info");
+    window.print();
   };
 
   const handleSaveLocally = () => {
-    showToast("Assessment paper saved to local storage securely", "success");
+    updateAssessmentStatus(assessment?.id, "Generated");
+    showToast("Assessment paper saved locally", "success");
   };
 
-  const getVersionQuestions = () => {
-    return questionBank;
+  const getVersionSections = () => {
+    const baseSections = assessment?.sections || [];
+    const versionIds = assessment?.versions?.[activeVersion];
+    if (!versionIds?.length) return baseSections;
+    const order = new Map(versionIds.map((id, index) => [id, index]));
+    return baseSections.map((section) => ({
+      ...section,
+      questionIds: [...(section.questionIds || [])].sort((left, right) => (order.get(left) ?? 0) - (order.get(right) ?? 0)),
+    }));
   };
 
   return (
@@ -83,21 +96,44 @@ function PaperPreview({ assessment, onBack }) {
         </div>
       </div>
 
-      {/* Version Selector Tabs (hidden in print) */}
-      <div className="no-print flex items-center justify-between border-b border-[#E5E7EB] bg-white px-4 rounded-[8px]">
-        <Tabs
-          tabs={versions}
-          activeTab={activeVersion}
-          onChange={setActiveVersion}
-        />
-        <span className="text-xs text-[#8A919C] hidden sm:inline">
-          Different versions prevent student copying
-        </span>
+      {/* Paper versions and generator actions */}
+      <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] bg-white px-4 py-2 rounded-[8px]">
+        <div className="flex items-center gap-4">
+          <Tabs
+            tabs={versions}
+            activeTab={activeVersion}
+            onChange={setActiveVersion}
+          />
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            size="xs"
+            variant="secondary"
+            icon={Shuffle}
+            onClick={() => {
+              generateAssessmentVersion(assessment?.id, "B");
+              setActiveVersion("B");
+            }}
+          >
+            Generate Version B
+          </Button>
+          <Button
+            size="xs"
+            variant="secondary"
+            icon={Shuffle}
+            onClick={() => {
+              generateAssessmentVersion(assessment?.id, "C");
+              setActiveVersion("C");
+            }}
+          >
+            Generate Version C
+          </Button>
+        </div>
       </div>
 
       {/* The Academic Examination Sheet */}
       <QuestionPaperPreview
-        paperTitle={teacherProfile.schoolName || "HINDUSTHAN SCHOOL"}
+        paperTitle={assessment?.paperTitle || teacherProfile.schoolName || "HINDUSTHAN SCHOOL"}
         assessmentName={assessment?.title || "UNIT ASSESSMENT – 2026"}
         subject={assessment?.subject || "Mathematics"}
         classGrade={assessment?.classGrade || "Class VIII"}
@@ -105,7 +141,7 @@ function PaperPreview({ assessment, onBack }) {
         totalMarks={assessment?.totalMarks || 30}
         version={activeVersion}
         instructions={assessment?.instructions}
-        sections={assessment?.sections || [
+        sections={getVersionSections().length ? getVersionSections() : [
           {
             id: "sec-a",
             name: "SECTION A — Multiple Choice Questions",
@@ -128,7 +164,7 @@ function PaperPreview({ assessment, onBack }) {
             questionIds: ["q-4"],
           },
         ]}
-        allQuestions={getVersionQuestions()}
+        allQuestions={questionBank}
       />
     </div>
   );

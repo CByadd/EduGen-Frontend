@@ -2,16 +2,18 @@ import { useState } from "react";
 import FormField from "../components/UI/FormField";
 import Button from "../components/UI/Button";
 import { useEduGen } from "../Data/MockData";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
 
 function Welcome() {
-  const { teacherProfile, updateTeacherProfile, navigateTo } = useEduGen();
+  const { teacherProfile, updateTeacherProfile, navigateTo, navParams } = useEduGen();
+  const returnTo = navParams.returnTo;
   const [formData, setFormData] = useState({
     teacherName: teacherProfile?.teacherName || "",
     schoolName: teacherProfile?.schoolName || "",
     schoolAddress: teacherProfile?.schoolAddress || "",
     email: teacherProfile?.email || "",
   });
+  const [errors, setErrors] = useState({});
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -19,12 +21,20 @@ function Welcome() {
       ...current,
       [name]: value,
     }));
+    setErrors((current) => ({ ...current, [name]: "" }));
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    updateTeacherProfile(formData);
-    navigateTo("dashboard");
+    const nextErrors = {};
+    if (!formData.teacherName.trim()) nextErrors.teacherName = "Enter the teacher's name.";
+    if (!formData.schoolName.trim()) nextErrors.schoolName = "Enter the school name.";
+    if (!formData.schoolAddress.trim()) nextErrors.schoolAddress = "Enter the school address.";
+    if (!/^\S+@\S+\.\S+$/.test(formData.email.trim())) nextErrors.email = "Enter a valid email address.";
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length === 0 && updateTeacherProfile(formData)) {
+      navigateTo(returnTo || "dashboard");
+    }
   };
 
   return (
@@ -41,11 +51,13 @@ function Welcome() {
               </div>
 
               <h1 className="text-2xl font-semibold tracking-tight text-[#171A1F]">
-                Welcome to EduGen
+                {returnTo ? "Edit Teacher Profile" : "Welcome to EduGen"}
               </h1>
 
               <p className="mt-1.5 text-sm leading-relaxed text-[#5F6672]">
-                Configure your teacher profile to generate customized, offline academic assessments.
+                {returnTo
+                  ? "Update the details used across your local workspace and examination papers."
+                  : "Configure your teacher profile to generate customized, offline academic assessments."}
               </p>
             </header>
 
@@ -59,6 +71,7 @@ function Welcome() {
                 onChange={handleChange}
                 autoComplete="name"
                 required
+                error={errors.teacherName}
               />
 
               <FormField
@@ -69,6 +82,7 @@ function Welcome() {
                 value={formData.schoolName}
                 onChange={handleChange}
                 required
+                error={errors.schoolName}
               />
 
               <FormField
@@ -81,6 +95,7 @@ function Welcome() {
                 multiline
                 rows={3}
                 required
+                error={errors.schoolAddress}
               />
 
               <FormField
@@ -93,17 +108,23 @@ function Welcome() {
                 onChange={handleChange}
                 autoComplete="email"
                 required
+                error={errors.email}
               />
 
-              <div className="pt-3">
-                <Button type="submit" fullWidth icon={ArrowRight}>
-                  Continue to Workspace
+              <div className="flex flex-col-reverse gap-2 pt-3 sm:flex-row sm:justify-end">
+                {returnTo && (
+                  <Button type="button" variant="ghost" icon={ArrowLeft} onClick={() => navigateTo(returnTo)}>
+                    Cancel
+                  </Button>
+                )}
+                <Button type="submit" fullWidth={!returnTo} icon={ArrowRight}>
+                  {returnTo ? "Save Profile" : "Continue to Workspace"}
                 </Button>
               </div>
             </form>
 
             <div className="mt-6 rounded-lg bg-[#F7F8FA] border border-[#E5E7EB] p-3 text-center text-xs text-[#5F6672]">
-              <span className="font-semibold text-[#171A1F]">🔒 100% Offline & Private: </span>
+              <span className="font-semibold text-[#171A1F]">Private local workspace: </span>
               Your data and teaching materials remain exclusively on this device.
             </div>
           </div>
