@@ -1,4 +1,4 @@
-import { Check, CircleAlert, Info } from "lucide-react";
+import { Check, CircleAlert, Info, X } from "lucide-react";
 
 function Toast({
   message,
@@ -9,39 +9,40 @@ function Toast({
   if (!isVisible || !message) return null;
 
   const icons = {
-    success: <Check size={16} className="text-[#218739]" />,
-    warning: <CircleAlert size={16} className="text-[#A66A00]" />,
-    error: <CircleAlert size={16} className="text-[#C83B3B]" />,
-    info: <Info size={16} className="text-[#2563A8]" />,
+    success: <Check size={14} className="text-[#16A34A]" />,
+    warning: <CircleAlert size={14} className="text-[#D97706]" />,
+    error: <CircleAlert size={14} className="text-[#DC2626]" />,
+    info: <Info size={14} className="text-[#1D4ED8]" />,
   };
 
   const borders = {
-    success: "border-[#C8EAD0] bg-[#EAF7ED] text-[#218739]",
-    warning: "border-[#FFE7B3] bg-[#FFF7E6] text-[#A66A00]",
-    error: "border-[#F8C8C8] bg-[#FDEEEE] text-[#C83B3B]",
-    info: "border-[#CCE2FE] bg-[#EDF5FF] text-[#2563A8]",
+    success: "border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]",
+    warning: "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]",
+    error: "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]",
+    info: "border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]",
   };
 
   return (
     <aside
       aria-live="polite"
       aria-label="Notification"
-      className="fixed bottom-6 right-6 z-50"
+      className="fixed bottom-4 right-4 z-50 animate-in fade-in slide-in-from-bottom-2 duration-150"
     >
       <div
-        className={`flex items-center gap-3 rounded-[8px] border px-4 py-3 shadow-[0_8px_24px_rgba(0,0,0,0.06)] ${
+        className={`flex items-center gap-2.5 rounded-[6px] border px-3 py-2 shadow-[0_4px_14px_rgba(15,23,42,0.08)] ${
           borders[type] || borders.info
         }`}
       >
         <span className="shrink-0">{icons[type] || icons.info}</span>
-        <p className="text-sm font-medium text-[#171A1F]">{message}</p>
+        <p className="text-xs font-medium text-[#0F172A]">{message}</p>
         {onClose && (
           <button
             type="button"
             onClick={onClose}
-            className="ml-2 text-xs text-[#8A919C] hover:text-[#171A1F]"
+            aria-label="Close notification"
+            className="ml-2 rounded p-0.5 text-[#94A3B8] hover:text-[#0F172A] transition-colors"
           >
-            ✕
+            <X size={12} />
           </button>
         )}
       </div>

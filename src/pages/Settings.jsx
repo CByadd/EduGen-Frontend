@@ -16,36 +16,36 @@ function Settings() {
   };
 
   return (
-    <PageContainer maxWidth="max-w-3xl">
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-start gap-3">
+    <PageContainer maxWidth="max-w-2xl">
+      <div className="space-y-3.5 sm:space-y-4">
+        <div className="flex flex-wrap items-start gap-2.5">
           {returnTo && (
             <Button size="sm" variant="ghost" icon={ArrowLeft} onClick={() => navigateTo(returnTo)}>
               Back
             </Button>
           )}
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-[#171A1F]">
-              Settings & System Configuration
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#0F172A]">
+              Settings & Configuration
             </h1>
-            <p className="text-sm text-[#5F6672]">
+            <p className="text-xs text-[#64748B]">
               Configure local AI models, default assessment parameters, and offline behavior.
             </p>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-3.5">
           {/* AI model settings */}
-          <div className="rounded-[16px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] space-y-4">
-            <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
-              <Cpu size={18} className="text-[#3157D5]" />
-              <h2 className="text-base font-semibold text-[#171A1F]">
+          <div className="rounded-[8px] border border-[#E2E8F0] bg-white p-3.5 sm:p-4 shadow-[0_1px_2px_rgba(15,23,42,0.02)] space-y-3">
+            <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-2.5">
+              <Cpu size={16} className="text-[#1D4ED8]" />
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">
                 Local AI Model
               </h2>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium text-[#171A1F]">
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-[#334155]">
                 Selected Model
               </label>
               <Select
@@ -53,30 +53,30 @@ function Settings() {
                 onChange={(e) => setFormData({ ...formData, aiModel: e.target.value })}
                 options={formData.availableModels || [formData.aiModel]}
               />
-              <p className="text-xs text-[#8A919C]">
+              <p className="text-[11px] text-[#94A3B8]">
                 Running directly on local CPU/GPU using 4-bit quantization for optimal speed.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-              <div className="rounded-[8px] bg-[#F7F8FA] border border-[#E5E7EB] p-3">
-                <span className="text-[11px] font-medium text-[#8A919C] block">Model Status</span>
-                <span className="text-xs font-semibold text-[#218739] flex items-center gap-1 mt-0.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#218739]" />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+              <div className="rounded-[6px] bg-[#F8FAFC] border border-[#E2E8F0] p-2.5">
+                <span className="text-[10px] font-bold text-[#94A3B8] uppercase block">Status</span>
+                <span className="text-xs font-semibold text-[#16A34A] flex items-center gap-1 mt-0.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
                   Active in Memory
                 </span>
               </div>
 
-              <div className="rounded-[8px] bg-[#F7F8FA] border border-[#E5E7EB] p-3">
-                <span className="text-[11px] font-medium text-[#8A919C] block">Context Size</span>
-                <span className="text-xs font-semibold text-[#171A1F] mt-0.5">
+              <div className="rounded-[6px] bg-[#F8FAFC] border border-[#E2E8F0] p-2.5">
+                <span className="text-[10px] font-bold text-[#94A3B8] uppercase block">Context Window</span>
+                <span className="text-xs font-semibold text-[#0F172A] mt-0.5 block">
                   {formData.contextSize || "8,192 Tokens"}
                 </span>
               </div>
 
-              <div className="rounded-[8px] bg-[#F7F8FA] border border-[#E5E7EB] p-3">
-                <span className="text-[11px] font-medium text-[#8A919C] block">Quantization</span>
-                <span className="text-xs font-semibold text-[#171A1F] mt-0.5">
+              <div className="rounded-[6px] bg-[#F8FAFC] border border-[#E2E8F0] p-2.5">
+                <span className="text-[10px] font-bold text-[#94A3B8] uppercase block">Format</span>
+                <span className="text-xs font-semibold text-[#0F172A] mt-0.5 block">
                   GGUF Q4_K_M
                 </span>
               </div>
@@ -84,17 +84,17 @@ function Settings() {
           </div>
 
           {/* Application Defaults Section */}
-          <div className="rounded-[16px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] space-y-4">
-            <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
-              <Sliders size={18} className="text-[#3157D5]" />
-              <h2 className="text-base font-semibold text-[#171A1F]">
-                Application & Generation Defaults
+          <div className="rounded-[8px] border border-[#E2E8F0] bg-white p-3.5 sm:p-4 shadow-[0_1px_2px_rgba(15,23,42,0.02)] space-y-3">
+            <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-2.5">
+              <Sliders size={16} className="text-[#1D4ED8]" />
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">
+                Generation Defaults
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label className="text-sm font-medium text-[#171A1F]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[#334155]">
                   Generation Language
                 </label>
                 <Select
@@ -104,8 +104,8 @@ function Settings() {
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-sm font-medium text-[#171A1F]">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[#334155]">
                   Default Difficulty
                 </label>
                 <Select
@@ -117,8 +117,8 @@ function Settings() {
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-sm font-medium text-[#171A1F]">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[#334155]">
                   Default Question Count
                 </label>
                 <input
@@ -132,12 +132,12 @@ function Settings() {
                       defaultQuestionCount: Number(e.target.value),
                     })
                   }
-                  className="w-full rounded-[8px] border border-[#E5E7EB] p-2.5 text-sm text-[#171A1F] focus:border-[#3157D5] focus:ring-2 focus:ring-[#EEF2FF] outline-none"
+                  className="w-full h-8.5 rounded-[6px] border border-[#E2E8F0] px-2.5 text-xs text-[#0F172A] focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-sm font-medium text-[#171A1F]">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[#334155]">
                   Default Marks Per Question
                 </label>
                 <input
@@ -148,13 +148,13 @@ function Settings() {
                   onChange={(e) =>
                     setFormData({ ...formData, defaultMarks: Number(e.target.value) })
                   }
-                  className="w-full rounded-[8px] border border-[#E5E7EB] p-2.5 text-sm text-[#171A1F] focus:border-[#3157D5] focus:ring-2 focus:ring-[#EEF2FF] outline-none"
+                  className="w-full h-8.5 rounded-[6px] border border-[#E2E8F0] px-2.5 text-xs text-[#0F172A] focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none"
                 />
               </div>
             </div>
 
-            <div className="space-y-1.5 pt-2">
-              <label className="text-sm font-medium text-[#171A1F]">
+            <div className="space-y-1 pt-1">
+              <label className="text-xs font-semibold text-[#334155]">
                 Default Export Format
               </label>
               <Select
@@ -170,21 +170,21 @@ function Settings() {
           </div>
 
           {/* System & offline settings */}
-          <div className="rounded-[16px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] space-y-4">
-            <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
-              <WifiOff size={18} className="text-[#3157D5]" />
-              <h2 className="text-base font-semibold text-[#171A1F]">
+          <div className="rounded-[8px] border border-[#E2E8F0] bg-white p-3.5 sm:p-4 shadow-[0_1px_2px_rgba(15,23,42,0.02)] space-y-3">
+            <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-2.5">
+              <WifiOff size={16} className="text-[#1D4ED8]" />
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">
                 System & Connectivity
               </h2>
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-[8px] border border-[#E5E7EB] bg-[#F7F8FA]">
+            <div className="flex items-center justify-between p-2.5 rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC]">
               <div>
-                <p className="text-sm font-semibold text-[#171A1F]">
+                <p className="text-xs font-semibold text-[#0F172A]">
                   Offline Mode Enforcement
                 </p>
-                <p className="text-xs text-[#5F6672]">
-                  Disable all external outbound web calls. Strict on-device assessment synthesis.
+                <p className="text-[11px] text-[#64748B]">
+                  Disable all outbound network calls. Strict on-device synthesis.
                 </p>
               </div>
 
@@ -197,13 +197,13 @@ function Settings() {
                   }
                   className="sr-only peer"
                 />
-                <div className="w-11 h-6 bg-[#D1D5DB] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#3157D5]"></div>
+                <div className="w-9 h-5 bg-[#CBD5E1] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1D4ED8]"></div>
               </label>
             </div>
           </div>
 
-          <div className="pt-2">
-            <Button type="submit" variant="primary" icon={Check}>
+          <div className="pt-1">
+            <Button type="submit" variant="primary" size="md" icon={Check}>
               Save Preferences
             </Button>
           </div>

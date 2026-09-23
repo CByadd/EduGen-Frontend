@@ -9,24 +9,24 @@ function FormField({
   required = false,
   autoComplete,
   multiline = false,
-  rows = 4,
+  rows = 3,
   error,
 }) {
   const commonClasses =
-    "w-full rounded-[8px] border border-[#E5E7EB] bg-white px-3 py-2.5 " +
-    "text-sm text-[#171A1F] placeholder:text-[#8A919C] " +
-    "outline-none transition-colors duration-150 " +
-    "focus:border-[#3157D5] focus:ring-2 focus:ring-[#EEF2FF]";
+    "w-full rounded-[6px] border border-[#E2E8F0] hover:border-[#CBD5E1] bg-white px-3 py-1.5 " +
+    "text-xs sm:text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] " +
+    "outline-none transition-all duration-150 shadow-[0_1px_2px_rgba(15,23,42,0.02)] " +
+    "focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15";
 
   return (
-    <div className="space-y-1.5 w-full">
+    <div className="space-y-1 w-full">
       {label && (
         <label
           htmlFor={id}
-          className="block text-sm font-medium text-[#171A1F]"
+          className="block text-xs font-semibold text-[#334155]"
         >
           {label}
-          {required && <span className="text-[#C83B3B] ml-0.5">*</span>}
+          {required && <span className="text-[#DC2626] ml-0.5">*</span>}
         </label>
       )}
 
@@ -39,8 +39,8 @@ function FormField({
           placeholder={placeholder}
           required={required}
           rows={rows}
-          className={`${commonClasses} resize-none ${
-            error ? "border-[#C83B3B] focus:border-[#C83B3B] focus:ring-[#FDEEEE]" : ""
+          className={`${commonClasses} py-2 resize-none ${
+            error ? "border-[#DC2626] focus:border-[#DC2626] focus:ring-[#FEF2F2]" : ""
           }`}
         />
       ) : (
@@ -53,13 +53,13 @@ function FormField({
           placeholder={placeholder}
           required={required}
           autoComplete={autoComplete}
-          className={`${commonClasses} ${
-            error ? "border-[#C83B3B] focus:border-[#C83B3B] focus:ring-[#FDEEEE]" : ""
+          className={`${commonClasses} h-8.5 ${
+            error ? "border-[#DC2626] focus:border-[#DC2626] focus:ring-[#FEF2F2]" : ""
           }`}
         />
       )}
 
-      {error && <p className="text-xs text-[#C83B3B] mt-1">{error}</p>}
+      {error && <p className="text-[11px] text-[#DC2626] mt-0.5">{error}</p>}
     </div>
   );
 }

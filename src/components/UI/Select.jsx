@@ -22,10 +22,10 @@ function Select({
         onChange={onChange}
         disabled={disabled}
         required={required}
-        className={`w-full appearance-none rounded-[8px] border bg-white px-3 py-2.5 pr-9 text-sm text-[#171A1F] outline-none transition-colors duration-150 disabled:cursor-not-allowed disabled:bg-[#F1F3F5] disabled:text-[#B8BEC7] ${
+        className={`w-full h-8.5 appearance-none rounded-[6px] border bg-white px-3 py-1.5 pr-8 text-xs sm:text-[13px] text-[#0F172A] outline-none transition-all duration-150 disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#CBD5E1] shadow-[0_1px_2px_rgba(15,23,42,0.02)] cursor-pointer ${
           error
-            ? "border-[#C83B3B] focus:border-[#C83B3B] focus:ring-2 focus:ring-[#FDEEEE]"
-            : "border-[#E5E7EB] focus:border-[#3157D5] focus:ring-2 focus:ring-[#EEF2FF]"
+            ? "border-[#DC2626] focus:border-[#DC2626] focus:ring-2 focus:ring-[#FEF2F2]"
+            : "border-[#E2E8F0] hover:border-[#CBD5E1] focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15"
         } ${className}`}
         {...props}
       >
@@ -44,10 +44,10 @@ function Select({
           );
         })}
       </select>
-      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-[#8A919C]">
-        <ChevronDown size={16} />
+      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5 text-[#94A3B8]">
+        <ChevronDown size={14} />
       </div>
-      {error && <p className="mt-1 text-xs text-[#C83B3B]">{error}</p>}
+      {error && <p className="mt-1 text-[11px] text-[#DC2626]">{error}</p>}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { useState } from "react";
 import FormField from "../components/UI/FormField";
 import Button from "../components/UI/Button";
 import { useEduGen } from "../Data/MockData";
-import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 function Welcome() {
   const { teacherProfile, updateTeacherProfile, navigateTo, navParams } = useEduGen();
@@ -38,30 +38,31 @@ function Welcome() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F7F8FA] px-4 py-8">
-      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center">
-        <section className="w-full max-w-xl">
-          <div className="rounded-[16px] border border-[#E5E7EB] bg-white p-6 sm:p-8 shadow-[0_8px_24px_rgba(0,0,0,0.06)]">
-            <header className="mb-6">
-              <div className="flex items-center gap-2 mb-2 text-sm font-semibold text-[#3157D5]">
-                <div className="flex h-6 w-6 items-center justify-center rounded-md bg-[#EEF2FF]">
-                  <Sparkles size={14} />
-                </div>
-                <span>EduGen</span>
+    <main className="min-h-screen bg-[#F8FAFC] px-4 py-6">
+      <div className="flex min-h-[calc(100vh-3rem)] items-center justify-center">
+        <section className="w-full max-w-md">
+          <div className="rounded-[8px] border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-[0_4px_16px_rgba(15,23,42,0.06)]">
+            <header className="mb-4 text-center">
+              <div className="inline-flex h-10 w-10 items-center justify-center mb-2">
+                <img
+                  src="/logo.png"
+                  alt="EduGen"
+                  className="h-full w-full object-contain"
+                />
               </div>
 
-              <h1 className="text-2xl font-semibold tracking-tight text-[#171A1F]">
+              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#0F172A]">
                 {returnTo ? "Edit Teacher Profile" : "Welcome to EduGen"}
               </h1>
 
-              <p className="mt-1.5 text-sm leading-relaxed text-[#5F6672]">
+              <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
                 {returnTo
-                  ? "Update the details used across your local workspace and examination papers."
-                  : "Configure your teacher profile to generate customized, offline academic assessments."}
+                  ? "Update the details used across your local workspace and exam papers."
+                  : "Configure your educator profile for customized, offline assessments."}
               </p>
             </header>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-3">
               <FormField
                 id="teacherName"
                 name="teacherName"
@@ -93,7 +94,7 @@ function Welcome() {
                 value={formData.schoolAddress}
                 onChange={handleChange}
                 multiline
-                rows={3}
+                rows={2}
                 required
                 error={errors.schoolAddress}
               />
@@ -111,21 +112,21 @@ function Welcome() {
                 error={errors.email}
               />
 
-              <div className="flex flex-col-reverse gap-2 pt-3 sm:flex-row sm:justify-end">
+              <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                 {returnTo && (
-                  <Button type="button" variant="ghost" icon={ArrowLeft} onClick={() => navigateTo(returnTo)}>
+                  <Button type="button" size="sm" variant="ghost" icon={ArrowLeft} onClick={() => navigateTo(returnTo)}>
                     Cancel
                   </Button>
                 )}
-                <Button type="submit" fullWidth={!returnTo} icon={ArrowRight}>
+                <Button type="submit" size="sm" fullWidth={!returnTo} icon={ArrowRight}>
                   {returnTo ? "Save Profile" : "Continue to Workspace"}
                 </Button>
               </div>
             </form>
 
-            <div className="mt-6 rounded-lg bg-[#F7F8FA] border border-[#E5E7EB] p-3 text-center text-xs text-[#5F6672]">
-              <span className="font-semibold text-[#171A1F]">Private local workspace: </span>
-              Your data and teaching materials remain exclusively on this device.
+            <div className="mt-4 rounded-[6px] bg-[#F8FAFC] border border-[#E2E8F0] p-2 text-center text-[11px] text-[#64748B]">
+              <span className="font-semibold text-[#0F172A]">Private local workspace: </span>
+              Your data and materials remain strictly on this device.
             </div>
           </div>
         </section>

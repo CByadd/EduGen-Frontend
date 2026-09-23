@@ -27,10 +27,10 @@ function QuestionReview() {
 
   return (
     <PageContainer>
-      <div className="space-y-6">
+      <div className="space-y-3.5 sm:space-y-4">
         {/* Top Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
             <Button
               size="sm"
               variant="ghost"
@@ -40,11 +40,11 @@ function QuestionReview() {
               Back
             </Button>
             <div>
-              <h1 className="text-2xl font-semibold tracking-tight text-[#171A1F]">
+              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#0F172A]">
                 Question Review & Editing
               </h1>
-              <p className="text-sm text-[#5F6672]">
-                Review, edit, or regenerate each question before assembling the final examination paper.
+              <p className="text-xs text-[#64748B]">
+                Review, edit, or regenerate questions before assembling the final examination paper.
               </p>
             </div>
           </div>
@@ -52,6 +52,7 @@ function QuestionReview() {
           <div className="flex items-center gap-2">
             <Button
               variant="secondary"
+              size="sm"
               icon={CheckCheck}
               onClick={handleApproveAll}
             >
@@ -59,38 +60,40 @@ function QuestionReview() {
             </Button>
             <Button
               variant="primary"
+              size="sm"
               icon={ArrowRight}
               onClick={handleProceedToBuilder}
               disabled={generatedQuestions.length === 0 || generatedQuestions.some((question) => !question.approved)}
             >
-              Assemble Question Paper
+              Assemble Paper
             </Button>
           </div>
         </div>
 
         {/* Workflow Banner */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[12px] border border-[#CCE2FE] bg-[#EDF5FF] p-4 text-xs text-[#2563A8]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 py-2 text-xs text-[#1D4ED8]">
           <div className="flex items-center gap-2">
-            <Sparkles size={16} />
+            <Sparkles size={14} />
             <span className="font-medium">
-              Reviewing {generatedQuestions.length} AI-generated questions for{" "}
+              Reviewing {generatedQuestions.length} questions for{" "}
               <strong>{currentConfig.subject} ({currentConfig.classGrade})</strong>
             </span>
           </div>
-          <span>
+          <span className="font-semibold text-[11px]">
             {generatedQuestions.filter((q) => q.approved).length} of {generatedQuestions.length} Approved
           </span>
         </div>
 
         {/* Questions List */}
         {generatedQuestions.length === 0 ? (
-          <div className="rounded-[16px] border border-dashed border-[#D1D5DB] bg-white p-12 text-center">
-            <p className="text-sm text-[#5F6672]">
+          <div className="rounded-[8px] border border-dashed border-[#CBD5E1] bg-white p-8 text-center">
+            <p className="text-xs text-[#64748B]">
               No generated questions currently in review.
             </p>
-            <div className="mt-4">
+            <div className="mt-3">
               <Button
                 variant="primary"
+                size="sm"
                 onClick={() => navigateTo("generate-assessment")}
               >
                 Generate Questions
@@ -98,7 +101,7 @@ function QuestionReview() {
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-2.5">
             {generatedQuestions.map((q, idx) => (
               <QuestionCard
                 key={q.id}
@@ -115,9 +118,10 @@ function QuestionReview() {
 
         {/* Bottom Actions */}
         {generatedQuestions.length > 0 && (
-          <div className="flex items-center justify-between border-t border-[#E5E7EB] pt-6">
+          <div className="flex items-center justify-between border-t border-[#E2E8F0] pt-3.5">
             <Button
               variant="ghost"
+              size="sm"
               icon={ArrowLeft}
               onClick={() => navigateTo("generate-assessment")}
             >
@@ -126,7 +130,7 @@ function QuestionReview() {
 
             <Button
               variant="primary"
-              size="lg"
+              size="md"
               icon={ArrowRight}
               onClick={handleProceedToBuilder}
               disabled={generatedQuestions.some((question) => !question.approved)}

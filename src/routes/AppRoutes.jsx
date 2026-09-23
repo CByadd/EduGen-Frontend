@@ -1,6 +1,5 @@
 import AppLayout from "../components/Layouts/AppLayout";
 import Splash from "../pages/Splash";
-import Welcome from "../pages/Welcome";
 import Dashboard from "../pages/Dashboard";
 import Materials from "../pages/Materials";
 import AddMaterial from "../pages/AddMaterial";
@@ -12,6 +11,7 @@ import QuestionBank from "../pages/QuestionBank";
 import PaperBuilder from "../pages/PaperBuilder";
 import PaperPreview from "../pages/PaperPreview";
 import Assessments from "../pages/Assessments";
+import QuickCards from "../pages/QuickCards";
 import Settings from "../pages/Settings";
 import { useEduGen } from "../Data/MockData";
 
@@ -22,9 +22,6 @@ function AppRoutes() {
     return <Splash onReady={() => navigateTo("dashboard")} />;
   }
 
-  if (currentPage === "welcome") {
-    return <Welcome />;
-  }
 
   const renderCurrentPage = () => {
     switch (currentPage) {
@@ -42,6 +39,7 @@ function AppRoutes() {
       case "ai-generation":
         return <AIGeneration />;
       case "question-review":
+      case "generated-questions":
         return <QuestionReview />;
       case "question-bank":
         return <QuestionBank />;
@@ -51,6 +49,8 @@ function AppRoutes() {
         return <PaperPreview />;
       case "assessments":
         return <Assessments />;
+      case "quickcards":
+        return <QuickCards />;
       case "settings":
         return <Settings />;
       default:

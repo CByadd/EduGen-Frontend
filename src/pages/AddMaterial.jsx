@@ -1,88 +1,138 @@
-import { useState } from "react";
-import { Upload, FileText, Type, Check, ArrowLeft, BookOpen } from "lucide-react";
+import { useState, useRef } from "react";
+import { Upload, FileText, Type, Check, ArrowLeft, BookOpen, Sparkles, Loader2, CheckCircle2, ChevronRight, SlidersHorizontal } from "lucide-react";
 import PageContainer from "../components/Layouts/PageContainer";
 import FormField from "../components/UI/FormField";
 import Button from "../components/UI/Button";
-import Select from "../components/UI/Select";
 import TextArea from "../components/UI/TextArea";
 import { useEduGen } from "../Data/MockData";
 
 function AddMaterial() {
-  const { addMaterial, materials, setSelectedMaterialId, navigateTo, navParams, showToast } = useEduGen();
+  const { addMaterial, materials, setSelectedMaterialId, navigateTo, navParams, showToast, availableSubjects } = useEduGen();
   const returnTo = navParams.returnTo || "materials";
 
   const [sourceType, setSourceType] = useState("upload-pdf"); // 'upload-pdf' | 'upload-docx' | 'paste-text' | 'existing'
-  const [title, setTitle] = useState("");
-  const [subject, setSubject] = useState("Mathematics");
-  const [classGrade, setClassGrade] = useState("Class 8");
-  const [topic, setTopic] = useState("");
   const [pastedText, setPastedText] = useState("");
-  const [fileName, setFileName] = useState("");
-  const [selectedExistingId, setSelectedExistingId] = useState(materials[0]?.id || "");
 
-  const handleFileUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const expectedExtension = sourceType === "upload-docx" ? ".docx" : ".pdf";
-      if (!file.name.toLowerCase().endsWith(expectedExtension) || file.size > 50 * 1024 * 1024) {
-        e.target.value = "";
-        setFileName("");
-        showToast(`Choose a ${expectedExtension.toUpperCase().slice(1)} file up to 50 MB`, "error");
-        return;
+  // Processing & Automation State
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [processingStage, setProcessingStage] = useState(""); // 'extracting' | 'analyzing' | 'saving' | 'done'
+  const [extractedResult, setExtractedResult] = useState(null);
+
+  // Optional manual override toggle (collapsed by default)
+  const [showManualOverride, setShowManualOverride] = useState(false);
+  const [customTitle, setCustomTitle] = useState("");
+  const [customSubject, setCustomSubject] = useState("");
+  const [customTopic, setCustomTopic] = useState("");
+  const [customClass, setCustomClass] = useState("");
+
+  const [selectedExistingId, setSelectedExistingId] = useState(materials[0]?.id || "");
+  const fileInputRef = useRef(null);
+
+  // ========================================================
+  // ZERO MANUAL STEPS: Automatic File Ingestion & AI Save
+  // ========================================================
+  const handleAutoProcessFile = async (file) => {
+    if (!file) return;
+
+    const lowerName = file.name.toLowerCase();
+    const isValidFormat = lowerName.endsWith(".pdf") || lowerName.endsWith(".docx") || lowerName.endsWith(".doc") || lowerName.endsWith(".txt") || lowerName.endsWith(".md");
+
+    if (!isValidFormat) {
+      showToast("Please upload a PDF, DOCX, TXT, or MD file", "error");
+      return;
+    }
+    if (file.size > 50 * 1024 * 1024) {
+      showToast("File size exceeds 50MB limit", "error");
+      return;
+    }
+
+    setIsProcessing(true);
+    setProcessingStage("extracting");
+
+    try {
+      // Step 1: Uploading & Text Extraction
+      await new Promise((r) => setTimeout(r, 400));
+      setProcessingStage("analyzing");
+
+      // Step 2 & 3: Send to backend which uses Groq Hybrid AI to auto-classify subject, topic, title & save
+      const created = await addMaterial({
+        file,
+        title: customTitle.trim() || undefined,
+        subject: customSubject.trim() || undefined,
+        topic: customTopic.trim() || undefined,
+        classGrade: customClass.trim() || undefined,
+      });
+
+      if (created) {
+        setProcessingStage("done");
+        setExtractedResult(created);
+
+        // Automatically navigate to content preview after brief confirmation
+        setTimeout(() => {
+          navigateTo("content-preview", { returnTo: "add-material", completionTarget: returnTo });
+        }, 1200);
+      } else {
+        setIsProcessing(false);
       }
-      setFileName(file.name);
-      if (!title) {
-        setTitle(file.name.replace(/\.[^/.]+$/, ""));
-      }
+    } catch (err) {
+      console.error("Auto upload error:", err);
+      showToast(`Upload failed: ${err.message}`, "error");
+      setIsProcessing(false);
     }
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  // Process Pasted Text with Zero Manual Steps
+  const handleAutoProcessPastedText = async () => {
+    if (!pastedText.trim() || pastedText.trim().length < 20) {
+      showToast("Paste some learning material text to process", "warning");
+      return;
+    }
 
-    if (sourceType === "existing") {
-      if (!materials.some((material) => material.id === selectedExistingId)) {
-        showToast("Select an existing learning material", "error");
-        return;
+    setIsProcessing(true);
+    setProcessingStage("analyzing");
+
+    try {
+      const created = await addMaterial({
+        extractedContent: pastedText,
+        title: customTitle.trim() || undefined,
+        subject: customSubject.trim() || undefined,
+        topic: customTopic.trim() || undefined,
+        classGrade: customClass.trim() || undefined,
+        fileName: "Pasted_Notes.txt",
+        fileType: "TEXT",
+      });
+
+      if (created) {
+        setProcessingStage("done");
+        setExtractedResult(created);
+        setTimeout(() => {
+          navigateTo("content-preview", { returnTo: "add-material", completionTarget: returnTo });
+        }, 1200);
+      } else {
+        setIsProcessing(false);
       }
-      setSelectedMaterialId(selectedExistingId);
-      navigateTo("content-preview", { returnTo: "add-material", completionTarget: returnTo });
+    } catch (err) {
+      console.error("Auto text save error:", err);
+      showToast(`Processing failed: ${err.message}`, "error");
+      setIsProcessing(false);
+    }
+  };
+
+  const handleSelectExisting = (e) => {
+    e.preventDefault();
+    if (!materials.some((m) => m.id === selectedExistingId)) {
+      showToast("Select an existing learning material", "error");
       return;
     }
-
-    if ((sourceType === "upload-pdf" || sourceType === "upload-docx") && !fileName) {
-      showToast("Choose a file before processing the material", "error");
-      return;
-    }
-
-    const defaultContent =
-      sourceType === "paste-text" && pastedText.trim()
-        ? pastedText
-        : `CHAPTER CONTENT: ${title || topic}\n\n1. Fundamental Concepts\nDetailed explanation of ${topic || "key concepts"} in ${subject} for ${classGrade}.\nKey formulas, definitions, and applications to be assessed.\n\n2. Worked Examples & Theorems\nStep-by-step problem breakdown, illustrative examples, and conceptual summaries designed for assessment question generation.`;
-
-    const wordCount = defaultContent.trim().split(/\s+/).filter(Boolean).length;
-
-    const material = addMaterial({
-      title: title || `${subject} - ${topic || "New Chapter"}`,
-      fileName: fileName || `${title || "document"}.${sourceType === "upload-docx" ? "docx" : "pdf"}`,
-      fileType: sourceType === "upload-docx" ? "DOCX" : sourceType === "paste-text" ? "TEXT" : "PDF",
-      fileSize: "2.4 MB",
-      wordCount: wordCount > 0 ? wordCount : 2400,
-      subject,
-      classGrade,
-      topic: topic || "General Concepts",
-      extractedContent: defaultContent,
-    });
-
-    if (material) {
-      navigateTo("content-preview", { returnTo: "add-material", completionTarget: returnTo });
-    }
+    setSelectedMaterialId(selectedExistingId);
+    navigateTo("content-preview", { returnTo: "add-material", completionTarget: returnTo });
   };
 
   return (
-    <PageContainer maxWidth="max-w-3xl">
-      <div className="space-y-6">
-        <div className="flex items-center gap-3">
+    <PageContainer maxWidth="max-w-[1240px]">
+      <div className="space-y-3.5 sm:space-y-4">
+        {/* Header */}
+        <div className="flex items-center gap-2.5">
           <Button
             size="sm"
             variant="ghost"
@@ -92,188 +142,285 @@ function AddMaterial() {
             Back
           </Button>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-[#171A1F]">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#0F172A]">
               Add Learning Material
             </h1>
-            <p className="text-sm text-[#5F6672]">
-              Upload curriculum resources or paste text to generate assessment questions.
+            <p className="text-xs text-[#64748B]">
+              Simply upload your file — AI automatically extracts the text, detects the subject & topic, and saves it.
             </p>
           </div>
         </div>
 
-        <div className="rounded-[16px] border border-[#E5E7EB] bg-white p-6 sm:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Source selection */}
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-[#171A1F]">
-                Material Source
+        {/* Processing Overlay / Active Card */}
+        {isProcessing ? (
+          <div className="rounded-[8px] border border-[#BFDBFE] bg-white p-6 sm:p-8 shadow-[0_4px_20px_rgba(29,78,216,0.08)] text-center space-y-4 animate-in fade-in duration-200">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#EFF6FF] text-[#1D4ED8]">
+              {processingStage === "done" ? (
+                <CheckCircle2 size={28} className="text-[#16A34A]" />
+              ) : (
+                <Sparkles size={24} className="animate-spin text-[#1D4ED8]" />
+              )}
+            </div>
+
+            <div>
+              <h3 className="text-base font-bold text-[#0F172A]">
+                {processingStage === "extracting" && "1. Reading & Extracting Document Text..."}
+                {processingStage === "analyzing" && "2. AI Auto-Sorting Subject, Topic & Concepts..."}
+                {processingStage === "done" && "✓ Material Processed & Saved Successfully!"}
+              </h3>
+              <p className="text-xs text-[#64748B] mt-1">
+                {processingStage === "extracting" && "Parsing document structure and text content."}
+                {processingStage === "analyzing" && "Groq Hybrid AI is categorizing the curriculum and generating chunks."}
+                {processingStage === "done" && (
+                  <span className="font-semibold text-[#16A34A]">
+                    Saved: {extractedResult?.title} • {extractedResult?.subject} ({extractedResult?.topic})
+                  </span>
+                )}
+              </p>
+            </div>
+
+            {/* Progress indicators */}
+            <div className="max-w-xs mx-auto space-y-2 pt-2 text-left text-xs">
+              <div className="flex items-center gap-2">
+                <div className={`h-2 w-2 rounded-full ${processingStage !== "extracting" ? "bg-[#16A34A]" : "bg-[#1D4ED8] animate-pulse"}`} />
+                <span className={processingStage !== "extracting" ? "text-[#0F172A] font-medium" : "text-[#1D4ED8] font-semibold"}>
+                  Extract text from document
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className={`h-2 w-2 rounded-full ${processingStage === "done" ? "bg-[#16A34A]" : processingStage === "analyzing" ? "bg-[#1D4ED8] animate-pulse" : "bg-[#CBD5E1]"}`} />
+                <span className={processingStage === "done" ? "text-[#0F172A] font-medium" : processingStage === "analyzing" ? "text-[#1D4ED8] font-semibold" : "text-[#94A3B8]"}>
+                  Auto-sort Subject, Topic & Grade Level
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className={`h-2 w-2 rounded-full ${processingStage === "done" ? "bg-[#16A34A]" : "bg-[#CBD5E1]"}`} />
+                <span className={processingStage === "done" ? "text-[#16A34A] font-semibold" : "text-[#94A3B8]"}>
+                  Save to workspace & generate assessment
+                </span>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-[8px] border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-[0_1px_2px_rgba(15,23,42,0.02)] space-y-4">
+            {/* Source Selection Buttons */}
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-[#334155]">
+                Choose Input Method
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <button
                   type="button"
                   onClick={() => setSourceType("upload-pdf")}
-                  className={`flex flex-col items-center justify-center rounded-[8px] border p-3.5 text-center transition-all ${
+                  className={`flex flex-col items-center justify-center rounded-[6px] border p-2.5 text-center transition-all cursor-pointer ${
                     sourceType === "upload-pdf"
-                      ? "border-[#3157D5] bg-[#EEF2FF] text-[#3157D5] font-semibold"
-                      : "border-[#E5E7EB] bg-white text-[#5F6672] hover:border-[#D1D5DB]"
+                      ? "border-[#1D4ED8] bg-[#EFF6FF] text-[#1D4ED8] font-bold shadow-xs"
+                      : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#CBD5E1]"
                   }`}
                 >
-                  <Upload size={18} className="mb-1.5" />
+                  <Upload size={16} className="mb-1" />
                   <span className="text-xs">Upload PDF</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setSourceType("upload-docx")}
-                  className={`flex flex-col items-center justify-center rounded-[8px] border p-3.5 text-center transition-all ${
+                  className={`flex flex-col items-center justify-center rounded-[6px] border p-2.5 text-center transition-all cursor-pointer ${
                     sourceType === "upload-docx"
-                      ? "border-[#3157D5] bg-[#EEF2FF] text-[#3157D5] font-semibold"
-                      : "border-[#E5E7EB] bg-white text-[#5F6672] hover:border-[#D1D5DB]"
+                      ? "border-[#1D4ED8] bg-[#EFF6FF] text-[#1D4ED8] font-bold shadow-xs"
+                      : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#CBD5E1]"
                   }`}
                 >
-                  <FileText size={18} className="mb-1.5" />
+                  <FileText size={16} className="mb-1" />
                   <span className="text-xs">Upload DOCX</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setSourceType("paste-text")}
-                  className={`flex flex-col items-center justify-center rounded-[8px] border p-3.5 text-center transition-all ${
+                  className={`flex flex-col items-center justify-center rounded-[6px] border p-2.5 text-center transition-all cursor-pointer ${
                     sourceType === "paste-text"
-                      ? "border-[#3157D5] bg-[#EEF2FF] text-[#3157D5] font-semibold"
-                      : "border-[#E5E7EB] bg-white text-[#5F6672] hover:border-[#D1D5DB]"
+                      ? "border-[#1D4ED8] bg-[#EFF6FF] text-[#1D4ED8] font-bold shadow-xs"
+                      : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#CBD5E1]"
                   }`}
                 >
-                  <Type size={18} className="mb-1.5" />
+                  <Type size={16} className="mb-1" />
                   <span className="text-xs">Paste Text</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setSourceType("existing")}
-                  className={`flex flex-col items-center justify-center rounded-[8px] border p-3.5 text-center transition-all ${
+                  className={`flex flex-col items-center justify-center rounded-[6px] border p-2.5 text-center transition-all cursor-pointer ${
                     sourceType === "existing"
-                      ? "border-[#3157D5] bg-[#EEF2FF] text-[#3157D5] font-semibold"
-                      : "border-[#E5E7EB] bg-white text-[#5F6672] hover:border-[#D1D5DB]"
+                      ? "border-[#1D4ED8] bg-[#EFF6FF] text-[#1D4ED8] font-bold shadow-xs"
+                      : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#CBD5E1]"
                   }`}
                 >
-                  <BookOpen size={18} className="mb-1.5" />
-                  <span className="text-xs">Existing Material</span>
+                  <BookOpen size={16} className="mb-1" />
+                  <span className="text-xs">Existing ({materials.length})</span>
                 </button>
               </div>
             </div>
 
-            {/* Source Content Input */}
-            {sourceType === "existing" ? (
+            {/* ZERO-CLICK FILE DROPZONE */}
+            {sourceType === "upload-pdf" || sourceType === "upload-docx" ? (
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-[#171A1F]">
-                  Select Existing Material
-                </label>
-                <Select
-                  value={selectedExistingId}
-                  onChange={(e) => setSelectedExistingId(e.target.value)}
-                  options={materials.map((m) => ({
-                    value: m.id,
-                    label: `${m.title} (${m.classGrade})`,
-                  }))}
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  id="file-auto-upload"
+                  accept={sourceType === "upload-docx" ? ".docx" : ".pdf"}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) handleAutoProcessFile(file);
+                  }}
+                  className="hidden"
                 />
+
+                <div
+                  onClick={() => fileInputRef.current?.click()}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const file = e.dataTransfer.files?.[0];
+                    if (file) handleAutoProcessFile(file);
+                  }}
+                  className="flex flex-col items-center justify-center rounded-[8px] border-2 border-dashed border-[#BFDBFE] bg-[#F8FAFC] hover:bg-[#EFF6FF]/40 hover:border-[#1D4ED8] p-8 sm:p-10 transition-all cursor-pointer text-center group"
+                >
+                  <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#EFF6FF] text-[#1D4ED8] group-hover:scale-110 transition-transform">
+                    <Upload size={22} />
+                  </div>
+                  <h3 className="text-sm font-bold text-[#0F172A]">
+                    Click to select or drag & drop {sourceType === "upload-docx" ? "DOCX" : "PDF"} file here
+                  </h3>
+                  <p className="text-xs text-[#64748B] mt-1 max-w-sm">
+                    No manual typing required. AI reads the document, detects the subject & topic, and saves it automatically.
+                  </p>
+                  <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E2E8F0] text-[11px] font-semibold text-[#1D4ED8] shadow-xs">
+                    <Sparkles size={13} />
+                    <span>Instant Zero-Click Auto-Processing</span>
+                  </div>
+                </div>
               </div>
             ) : sourceType === "paste-text" ? (
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-[#171A1F]">
-                  Paste Text Content
-                </label>
-                <TextArea
-                  rows={6}
-                  placeholder="Paste textbook chapter, syllabus notes, or question prompts here..."
-                  value={pastedText}
-                  onChange={(e) => setPastedText(e.target.value)}
-                  required
-                />
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-[#334155]">
+                    Paste Curriculum Text
+                  </label>
+                  <TextArea
+                    rows={6}
+                    placeholder="Paste chapter notes, book review, study guide, or syllabus text here..."
+                    value={pastedText}
+                    onChange={(e) => setPastedText(e.target.value)}
+                  />
+                </div>
+                <Button
+                  size="md"
+                  onClick={handleAutoProcessPastedText}
+                  icon={Sparkles}
+                  disabled={!pastedText.trim() || isProcessing}
+                  className="w-full sm:w-auto"
+                >
+                  Auto-Extract & Save with AI
+                </Button>
               </div>
             ) : (
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-[#171A1F]">
-                  Upload File ({sourceType === "upload-docx" ? "DOCX" : "PDF"})
+              /* Existing Materials Selector */
+              <form onSubmit={handleSelectExisting} className="space-y-3">
+                <label className="block text-xs font-semibold text-[#334155]">
+                  Choose from Saved Materials
                 </label>
-                <div className="flex flex-col items-center justify-center rounded-[12px] border-2 border-dashed border-[#D1D5DB] p-6 hover:border-[#3157D5] transition-colors cursor-pointer bg-[#F7F8FA]">
-                  <input
-                    type="file"
-                    id="file-upload"
-                    accept={sourceType === "upload-docx" ? ".docx" : ".pdf"}
-                    onChange={handleFileUpload}
-                    className="hidden"
-                  />
-                  <label
-                    htmlFor="file-upload"
-                    className="flex flex-col items-center cursor-pointer text-center"
-                  >
-                    <Upload size={24} className="text-[#8A919C] mb-2" />
-                    <span className="text-sm font-medium text-[#171A1F]">
-                      {fileName ? fileName : "Click to browse or drop file here"}
-                    </span>
-                    <span className="text-xs text-[#8A919C] mt-1">
-                      {sourceType === "upload-docx" ? "Microsoft Word documents (.docx)" : "PDF documents up to 50MB"}
-                    </span>
-                  </label>
-                </div>
+                {materials.length === 0 ? (
+                  <div className="rounded-[6px] border border-dashed border-[#CBD5E1] p-6 text-center text-xs text-[#64748B]">
+                    No materials saved yet. Upload a PDF or DOCX to automatically extract and save your first material.
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="divide-y divide-[#E2E8F0] border border-[#E2E8F0] rounded-[6px] max-h-60 overflow-y-auto">
+                      {materials.map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => setSelectedExistingId(m.id)}
+                          className={`w-full flex items-center justify-between p-3 text-left transition-colors cursor-pointer ${
+                            selectedExistingId === m.id ? "bg-[#EFF6FF]" : "hover:bg-[#F8FAFC]"
+                          }`}
+                        >
+                          <div>
+                            <p className="text-xs font-bold text-[#0F172A]">{m.title}</p>
+                            <p className="text-[11px] text-[#64748B]">
+                              {m.subject} • {m.topic} • {m.classGrade}
+                            </p>
+                          </div>
+                          {selectedExistingId === m.id && (
+                            <Check size={16} className="text-[#1D4ED8]" />
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                    <Button type="submit" size="md" icon={ChevronRight}>
+                      Proceed to Assessment
+                    </Button>
+                  </div>
+                )}
+              </form>
+            )}
+
+            {/* Optional Manual Overrides Accordion (For advanced users only) */}
+            {sourceType !== "existing" && (
+              <div className="pt-2 border-t border-[#F1F5F9]">
+                <button
+                  type="button"
+                  onClick={() => setShowManualOverride(!showManualOverride)}
+                  className="inline-flex items-center gap-1.5 text-xs text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                >
+                  <SlidersHorizontal size={13} />
+                  <span>{showManualOverride ? "Hide optional overrides" : "Optional: Pre-specify custom subject / title"}</span>
+                </button>
+
+                {showManualOverride && (
+                  <div className="mt-2.5 p-3 rounded-[6px] bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5 animate-in fade-in duration-150">
+                    <p className="text-[11px] text-[#64748B]">
+                      Leave empty to let AI auto-detect everything, or enter overrides below:
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <FormField
+                        id="customTitle"
+                        label="Override Title"
+                        placeholder="Auto-detected from file if blank"
+                        value={customTitle}
+                        onChange={(e) => setCustomTitle(e.target.value)}
+                      />
+                      <FormField
+                        id="customSubject"
+                        label="Override Subject"
+                        placeholder="Auto-detected if blank"
+                        value={customSubject}
+                        onChange={(e) => setCustomSubject(e.target.value)}
+                      />
+                      <FormField
+                        id="customTopic"
+                        label="Override Topic"
+                        placeholder="Auto-detected if blank"
+                        value={customTopic}
+                        onChange={(e) => setCustomTopic(e.target.value)}
+                      />
+                      <FormField
+                        id="customClass"
+                        label="Override Target Level"
+                        placeholder="e.g. Higher Ed / Grade 10"
+                        value={customClass}
+                        onChange={(e) => setCustomClass(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             )}
-
-            {/* Metadata Fields */}
-            {sourceType !== "existing" && (
-              <>
-                <FormField
-                  id="title"
-                  label="Material Title"
-                  placeholder="e.g. Chapter 4: Linear Equations in One Variable"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  required
-                />
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="block text-sm font-medium text-[#171A1F]">
-                      Subject
-                    </label>
-                    <Select
-                      value={subject}
-                      onChange={(e) => setSubject(e.target.value)}
-                      options={["Mathematics", "Science", "English", "Social Science", "Hindi"]}
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="block text-sm font-medium text-[#171A1F]">
-                      Class / Grade
-                    </label>
-                    <Select
-                      value={classGrade}
-                      onChange={(e) => setClassGrade(e.target.value)}
-                      options={["Class 6", "Class 7", "Class 8", "Class 9", "Class 10"]}
-                    />
-                  </div>
-                </div>
-
-                <FormField
-                  id="topic"
-                  label="Topic / Chapter"
-                  placeholder="e.g. Algebra, Circulation, Voice"
-                  value={topic}
-                  onChange={(e) => setTopic(e.target.value)}
-                  required
-                />
-              </>
-            )}
-
-            <div className="pt-4 border-t border-[#E5E7EB]">
-              <Button type="submit" size="md" icon={Check}>
-                Process Material
-              </Button>
-            </div>
-          </form>
-        </div>
+          </div>
+        )}
       </div>
     </PageContainer>
   );

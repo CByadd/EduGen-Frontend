@@ -1,6 +1,6 @@
-function PageContainer({ children, className = "", maxWidth = "max-w-[1280px]" }) {
+function PageContainer({ children, className = "", maxWidth = "max-w-[1240px]" }) {
   return (
-    <div className={`mx-auto w-full ${maxWidth} p-4 sm:p-6 lg:p-8 ${className}`}>
+    <div className={`mx-auto w-full ${maxWidth} p-3.5 sm:p-5 lg:p-6 ${className}`}>
       {children}
     </div>
   );

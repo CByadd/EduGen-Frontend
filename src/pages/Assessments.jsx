@@ -16,6 +16,7 @@ function Assessments() {
     loadAssessmentIntoBuilder,
     navigateTo,
     showToast,
+    availableSubjects,
   } = useEduGen();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -72,20 +73,21 @@ function Assessments() {
 
   return (
     <PageContainer>
-      <div className="space-y-6">
+      <div className="space-y-3.5 sm:space-y-4">
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-[#171A1F]">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#0F172A]">
               My Assessments
             </h1>
-            <p className="text-sm text-[#5F6672]">
+            <p className="text-xs text-[#64748B]">
               View, edit, duplicate, and export previously generated examination papers.
             </p>
           </div>
 
           <Button
             variant="primary"
+            size="sm"
             icon={Plus}
             onClick={() => navigateTo("generate-assessment")}
           >
@@ -94,7 +96,7 @@ function Assessments() {
         </div>
 
         {/* Search & Filters */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-[12px] border border-[#E5E7EB] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 rounded-[8px] border border-[#E2E8F0] bg-white p-2.5 sm:p-3 shadow-[0_1px_2px_rgba(15,23,42,0.02)]">
           <Input
             placeholder="Search assessments..."
             value={searchQuery}
@@ -107,9 +109,7 @@ function Assessments() {
             onChange={(e) => setSubjectFilter(e.target.value)}
             options={[
               { value: "all", label: "All Subjects" },
-              { value: "Mathematics", label: "Mathematics" },
-              { value: "Science", label: "Science" },
-              { value: "English", label: "English" },
+              ...(availableSubjects || []).map((s) => ({ value: s, label: s })),
             ]}
           />
 
@@ -127,17 +127,17 @@ function Assessments() {
 
         {/* Assessment Cards Grid */}
         {filteredAssessments.length === 0 ? (
-          <div className="rounded-[16px] border border-dashed border-[#D1D5DB] bg-white p-12 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F7F8FA] text-[#8A919C] mb-3">
-              <FileText size={24} />
+          <div className="rounded-[8px] border border-dashed border-[#CBD5E1] bg-white p-8 text-center">
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[#F8FAFC] text-[#94A3B8] mb-2">
+              <FileText size={18} />
             </div>
-            <h3 className="text-base font-semibold text-[#171A1F]">
+            <h3 className="text-sm font-semibold text-[#0F172A]">
               No assessments found
             </h3>
-            <p className="mt-1 text-sm text-[#5F6672] max-w-sm mx-auto">
+            <p className="mt-0.5 text-xs text-[#64748B] max-w-xs mx-auto">
               Start by creating an assessment from your learning materials.
             </p>
-            <div className="mt-5">
+            <div className="mt-3">
               <Button
                 variant="primary"
                 size="sm"
@@ -149,7 +149,7 @@ function Assessments() {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {filteredAssessments.map((assessment) => (
               <AssessmentCard
                 key={assessment.id}
@@ -162,22 +162,23 @@ function Assessments() {
             ))}
           </div>
         )}
+
         <Modal
           isOpen={Boolean(deleteId)}
           onClose={() => setDeleteId(null)}
           title="Delete assessment"
           footer={
             <>
-              <Button variant="ghost" onClick={() => setDeleteId(null)}>
+              <Button size="sm" variant="ghost" onClick={() => setDeleteId(null)}>
                 Cancel
               </Button>
-              <Button variant="destructive" onClick={confirmDelete}>
+              <Button size="sm" variant="destructive" onClick={confirmDelete}>
                 Delete
               </Button>
             </>
           }
         >
-          <p>This will remove the assessment from the local workspace. This cannot be undone.</p>
+          <p className="text-xs text-[#475569]">This will remove the assessment from the local workspace. This cannot be undone.</p>
         </Modal>
       </div>
     </PageContainer>

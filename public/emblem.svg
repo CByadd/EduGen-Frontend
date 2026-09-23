@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" fill="none">
+  <!-- Outer Decorative Ring / Shield -->
+  <circle cx="80" cy="80" r="74" stroke="#0F172A" stroke-width="2.5" fill="#FFFFFF"/>
+  <circle cx="80" cy="80" r="70" stroke="#0F172A" stroke-width="1" stroke-dasharray="3 3"/>
+  <circle cx="80" cy="80" r="66" stroke="#0F172A" stroke-width="1.5"/>
+
+  <!-- Top Star / Torch of Knowledge -->
+  <polygon points="80,24 83,32 91,32 85,37 87,45 80,40 73,45 75,37 69,32 77,32" fill="#0F172A"/>
+
+  <!-- Radiating Petals / Rays Motif (Hindusthan Style Crest) -->
+  <path d="M80 43 C88 50 96 62 96 74 C96 82 88 88 80 88 C72 88 64 82 64 74 C64 62 72 50 80 43 Z" fill="#0F172A" opacity="0.9"/>
+  <circle cx="80" cy="72" r="6" fill="#FFFFFF"/>
+  <path d="M80 50 L80 66" stroke="#FFFFFF" stroke-width="1.5"/>
+
+  <!-- Left & Right Laurel Floral Sprigs -->
+  <path d="M38 88 C38 68 48 54 58 48 C56 56 58 66 64 72 C56 74 48 80 46 88" fill="#0F172A" opacity="0.85"/>
+  <path d="M122 88 C122 68 112 54 102 48 C104 56 102 66 96 72 C104 74 112 80 114 88" fill="#0F172A" opacity="0.85"/>
+  <circle cx="48" cy="62" r="3" fill="#0F172A"/>
+  <circle cx="42" cy="76" r="3" fill="#0F172A"/>
+  <circle cx="112" cy="62" r="3" fill="#0F172A"/>
+  <circle cx="118" cy="76" r="3" fill="#0F172A"/>
+
+  <!-- Center Open Book of Education -->
+  <g transform="translate(80, 96)">
+    <!-- Book Spine -->
+    <path d="M0 -12 L0 16" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Left Pages -->
+    <path d="M0 -10 C-14 -16 -28 -14 -38 -8 L-38 16 C-28 10 -14 12 0 16 Z" fill="#0F172A"/>
+    <path d="M-3 -7 C-15 -12 -26 -11 -35 -6 L-35 13 C-26 8 -15 9 -3 13 Z" fill="#FFFFFF"/>
+    <!-- Left Lines -->
+    <line x1="-30" y1="-2" x2="-8" y2="-2" stroke="#0F172A" stroke-width="1.2"/>
+    <line x1="-30" y1="3" x2="-8" y2="3" stroke="#0F172A" stroke-width="1.2"/>
+    <line x1="-28" y1="8" x2="-10" y2="8" stroke="#0F172A" stroke-width="1.2"/>
+
+    <!-- Right Pages -->
+    <path d="M0 -10 C14 -16 28 -14 38 -8 L38 16 C28 10 14 12 0 16 Z" fill="#0F172A"/>
+    <path d="M3 -7 C15 -12 26 -11 35 -6 L35 13 C26 8 15 9 3 13 Z" fill="#FFFFFF"/>
+    <!-- Right Lines -->
+    <line x1="8" y1="-2" x2="30" y2="-2" stroke="#0F172A" stroke-width="1.2"/>
+    <line x1="8" y1="3" x2="30" y2="3" stroke="#0F172A" stroke-width="1.2"/>
+    <line x1="10" y1="8" x2="28" y2="8" stroke="#0F172A" stroke-width="1.2"/>
+  </g>
+
+  <!-- Lower Institutional Banner Ribbon -->
+  <path d="M30 126 C46 120 114 120 130 126 L124 138 C110 132 50 132 36 138 Z" fill="#0F172A"/>
+  <text x="80" y="133" font-family="'Times New Roman', serif" font-size="7.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">EXCELLENCE</text>
+  <circle cx="80" cy="144" r="2.5" fill="#0F172A"/>
+</svg>

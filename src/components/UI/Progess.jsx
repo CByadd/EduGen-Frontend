@@ -3,22 +3,22 @@ function Progress({
   max = 100,
   showLabel = false,
   label,
-  height = "h-2",
+  height = "h-1.5",
   className = "",
 }) {
   const percentage = Math.min(Math.max(Math.round((value / max) * 100), 0), 100);
 
   return (
-    <div className={`w-full space-y-1.5 ${className}`}>
+    <div className={`w-full space-y-1 ${className}`}>
       {(showLabel || label) && (
-        <div className="flex items-center justify-between text-xs font-medium text-[#5F6672]">
+        <div className="flex items-center justify-between text-[11px] font-medium text-[#64748B]">
           <span>{label}</span>
           <span>{percentage}%</span>
         </div>
       )}
-      <div className={`w-full overflow-hidden rounded-full bg-[#EEF2FF] ${height}`}>
+      <div className={`w-full overflow-hidden rounded-full bg-[#E2E8F0] ${height}`}>
         <div
-          className="h-full rounded-full bg-[#3157D5] transition-all duration-300 ease-out"
+          className="h-full rounded-full bg-[#1D4ED8] transition-all duration-300 ease-out"
           style={{ width: `${percentage}%` }}
         />
       </div>

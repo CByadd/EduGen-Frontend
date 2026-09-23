@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   Sparkles,
   CheckCircle2,
@@ -37,6 +38,15 @@ function AIGeneration() {
     navigateTo,
   } = useEduGen();
 
+  useEffect(() => {
+    if (generationProgress === 100) {
+      const timer = setTimeout(() => {
+        navigateTo("paper-preview", { returnTo: "generate-assessment" });
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [generationProgress, navigateTo]);
+
   const stages = [
     { title: "Analyzing learning material", threshold: 10 },
     { title: "Identifying concepts & learning objectives", threshold: 38 },
@@ -46,29 +56,29 @@ function AIGeneration() {
 
   return (
     <PageContainer maxWidth="max-w-2xl">
-      <div className="py-8 sm:py-12 space-y-6">
-        <div className="text-center space-y-2">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF2FF] text-[#3157D5] mb-2">
-            <Sparkles size={24} className={generationProgress < 100 && !isGenerationPaused ? "animate-pulse" : ""} />
+      <div className="py-4 sm:py-6 space-y-4">
+        <div className="text-center space-y-1">
+          <div className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] bg-[#EFF6FF] text-[#1D4ED8] mb-1">
+            <Sparkles size={20} className={generationProgress < 100 && !isGenerationPaused ? "animate-pulse" : ""} />
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#171A1F]">
+          <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#0F172A]">
             {generationProgress === 100
               ? "Generation Complete"
               : isGenerationPaused
               ? "Generation Paused"
               : "Generating Assessment..."}
           </h1>
-          <p className="text-sm text-[#5F6672]">
+          <p className="text-xs text-[#64748B]">
             Creating curriculum-aligned questions for {currentConfig.subject} ({currentConfig.classGrade})
           </p>
         </div>
 
         {generationError ? (
-          <div className="rounded-[16px] border border-[#FCA5A5] bg-[#FEF2F2] p-6 sm:p-8 space-y-5">
-            <div className="flex items-start gap-3">
-              <AlertTriangle className="text-[#DC2626] shrink-0 mt-0.5" size={22} />
-              <div className="space-y-1">
-                <h3 className="text-base font-semibold text-[#991B1B]">
+          <div className="rounded-[8px] border border-[#FECACA] bg-[#FEF2F2] p-4 sm:p-5 space-y-3">
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="text-[#DC2626] shrink-0 mt-0.5" size={18} />
+              <div className="space-y-0.5">
+                <h3 className="text-sm font-semibold text-[#991B1B]">
                   Generation Error Occurred
                 </h3>
                 <p className="text-xs text-[#B91C1C] leading-relaxed">
@@ -77,7 +87,7 @@ function AIGeneration() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-2 pt-1">
               <Button
                 variant="primary"
                 size="sm"
@@ -90,7 +100,7 @@ function AIGeneration() {
                 variant="secondary"
                 size="sm"
                 icon={ArrowLeft}
-                onClick={() => navigateTo("assessment-config")}
+                onClick={() => navigateTo("generate-assessment")}
               >
                 Back to Config
               </Button>
@@ -104,53 +114,53 @@ function AIGeneration() {
             </div>
           </div>
         ) : (
-          <div className="rounded-[16px] border border-[#E5E7EB] bg-white p-6 sm:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.04)] space-y-6">
+          <div className="rounded-[8px] border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-4">
             {/* Progress bar and status */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-sm font-semibold">
-                <span className="text-[#171A1F]">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-semibold">
+                <span className="text-[#0F172A]">
                   {isGenerationPaused ? "Paused — " + generationStage : (generationStage || "Processing...")}
                 </span>
-                <span className="text-[#3157D5]">{generationProgress}%</span>
+                <span className="text-[#1D4ED8] font-bold">{generationProgress}%</span>
               </div>
-              <Progress value={generationProgress} height="h-3" />
+              <Progress value={generationProgress} height="h-2" />
             </div>
 
             {/* Real-time inference metrics */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-              <div className="rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-2.5 text-center">
-                <div className="flex items-center justify-center gap-1 text-[11px] text-[#5F6672]">
-                  <Zap size={12} className="text-[#E67E22]" />
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] p-2 text-center">
+                <div className="flex items-center justify-center gap-1 text-[10px] text-[#64748B]">
+                  <Zap size={11} className="text-[#D97706]" />
                   <span>Speed</span>
                 </div>
-                <div className="text-xs font-semibold text-[#171A1F] mt-0.5">
+                <div className="text-xs font-bold text-[#0F172A] mt-0.5">
                   {generationSpeed}
                 </div>
               </div>
 
-              <div className="rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-2.5 text-center">
-                <div className="flex items-center justify-center gap-1 text-[11px] text-[#5F6672]">
-                  <Clock size={12} className="text-[#3157D5]" />
+              <div className="rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] p-2 text-center">
+                <div className="flex items-center justify-center gap-1 text-[10px] text-[#64748B]">
+                  <Clock size={11} className="text-[#1D4ED8]" />
                   <span>Est. Time</span>
                 </div>
-                <div className="text-xs font-semibold text-[#171A1F] mt-0.5">
+                <div className="text-xs font-bold text-[#0F172A] mt-0.5">
                   {generationEta}
                 </div>
               </div>
 
-              <div className="rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-2.5 text-center col-span-2 sm:col-span-2">
-                <div className="flex items-center justify-center gap-1 text-[11px] text-[#5F6672]">
-                  <Cpu size={12} className="text-[#218739]" />
-                  <span>Execution</span>
+              <div className="rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] p-2 text-center col-span-2 sm:col-span-2">
+                <div className="flex items-center justify-center gap-1 text-[10px] text-[#64748B]">
+                  <Cpu size={11} className="text-[#16A34A]" />
+                  <span>Runtime Model</span>
                 </div>
-                <div className="text-xs font-semibold text-[#171A1F] truncate mt-0.5">
+                <div className="text-xs font-bold text-[#0F172A] truncate mt-0.5">
                   {settings.aiModel}
                 </div>
               </div>
             </div>
 
             {/* Stage Checklist */}
-            <div className="space-y-3 pt-2">
+            <div className="space-y-2 pt-1">
               {stages.map((stg, idx) => {
                 const isDone = generationProgress >= stg.threshold + 25 || generationProgress === 100;
                 const isCurrent = generationProgress >= stg.threshold && !isDone;
@@ -158,20 +168,20 @@ function AIGeneration() {
                 return (
                   <div
                     key={idx}
-                    className={`flex items-center gap-3 text-xs transition-colors ${
+                    className={`flex items-center gap-2.5 text-xs transition-colors ${
                       isDone
-                        ? "text-[#218739] font-medium"
+                        ? "text-[#15803D] font-medium"
                         : isCurrent
-                        ? "text-[#3157D5] font-semibold"
-                        : "text-[#8A919C]"
+                        ? "text-[#1D4ED8] font-semibold"
+                        : "text-[#94A3B8]"
                     }`}
                   >
                     {isDone ? (
-                      <CheckCircle2 size={16} className="text-[#218739] shrink-0" />
+                      <CheckCircle2 size={14} className="text-[#16A34A] shrink-0" />
                     ) : isCurrent ? (
-                      <Loader2 size={16} className="animate-spin text-[#3157D5] shrink-0" />
+                      <Loader2 size={14} className="animate-spin text-[#1D4ED8] shrink-0" />
                     ) : (
-                      <span className="h-4 w-4 rounded-full border border-[#D1D5DB] flex items-center justify-center text-[10px] shrink-0">
+                      <span className="h-3.5 w-3.5 rounded-full border border-[#CBD5E1] flex items-center justify-center text-[9px] shrink-0">
                         {idx + 1}
                       </span>
                     )}
@@ -182,18 +192,18 @@ function AIGeneration() {
             </div>
 
             {/* Generation log and token stream */}
-            <div className="space-y-1.5 pt-1">
-              <div className="flex items-center justify-between text-[11px] text-[#5F6672]">
-                <span className="flex items-center gap-1.5 font-medium text-[#171A1F]">
-                  <Terminal size={13} className="text-[#3157D5]" />
+            <div className="space-y-1 pt-1">
+              <div className="flex items-center justify-between text-[11px] text-[#64748B]">
+                <span className="flex items-center gap-1.5 font-semibold text-[#0F172A]">
+                  <Terminal size={12} className="text-[#1D4ED8]" />
                   LLM Stream & Generation Log
                 </span>
-                <span className="flex items-center gap-1 text-[11px] text-[#218739]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#218739] animate-ping" />
+                <span className="flex items-center gap-1 text-[10px] text-[#16A34A]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A] animate-ping" />
                   On-device streaming
                 </span>
               </div>
-              <div className="rounded-[10px] border border-[#E5E7EB] bg-[#1E232D] p-3 text-[11px] font-mono text-[#E5E7EB] max-h-36 overflow-y-auto space-y-1">
+              <div className="rounded-[6px] border border-[#CBD5E1] bg-[#0F172A] p-2.5 text-[11px] font-mono text-[#E2E8F0] max-h-32 overflow-y-auto space-y-0.5">
                 {generationLogs?.length > 0 ? (
                   generationLogs.map((log, i) => (
                     <div key={i} className="leading-relaxed text-[#CBD5E1]">
@@ -208,7 +218,7 @@ function AIGeneration() {
 
             {/* Inference controls */}
             {generationProgress < 100 && (
-              <div className="flex items-center justify-between pt-3 border-t border-[#E5E7EB]">
+              <div className="flex items-center justify-between pt-2.5 border-t border-[#E2E8F0]">
                 <Button
                   size="sm"
                   variant="secondary"
@@ -221,7 +231,7 @@ function AIGeneration() {
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="text-[#DC2626] hover:bg-[#FEE2E2]"
+                  className="text-[#DC2626] hover:bg-[#FEF2F2]"
                   icon={XCircle}
                   onClick={cancelGeneration}
                 >
@@ -232,15 +242,15 @@ function AIGeneration() {
 
             {/* Completion Actions */}
             {generationProgress === 100 && (
-              <div className="pt-2 space-y-2">
+              <div className="pt-2">
                 <Button
                   variant="primary"
                   fullWidth
                   size="md"
                   icon={ArrowRight}
-                  onClick={() => navigateTo("question-review")}
+                  onClick={() => navigateTo("paper-preview", { returnTo: "generate-assessment" })}
                 >
-                  Proceed to Review Generated Questions
+                  Preview Question Paper
                 </Button>
               </div>
             )}

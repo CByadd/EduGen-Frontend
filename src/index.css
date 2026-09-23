@@ -1,38 +1,44 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,700&family=Google+Sans+Text:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,700&display=swap");
 @import "./styles/tokens.css";
 @import "tailwindcss";
 
 @theme {
-  --color-background: #F7F8FA;
+  --color-background: #F8FAFC;
   --color-surface: #FFFFFF;
-  --color-surface-secondary: #F1F3F5;
+  --color-surface-secondary: #F1F5F9;
 
-  --color-border: #E5E7EB;
-  --color-border-strong: #D1D5DB;
+  --color-border: #E2E8F0;
+  --color-border-strong: #CBD5E1;
 
-  --color-text-primary: #171A1F;
-  --color-text-secondary: #5F6672;
-  --color-text-tertiary: #8A919C;
-  --color-disabled: #B8BEC7;
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #475569;
+  --color-text-tertiary: #94A3B8;
+  --color-disabled: #CBD5E1;
 
-  --color-primary: #3157D5;
-  --color-primary-hover: #2748B8;
-  --color-primary-soft: #EEF2FF;
-  --color-primary-dark: #1E3A8A;
+  --color-primary: #1D4ED8;
+  --color-primary-hover: #1E40AF;
+  --color-primary-soft: #EFF6FF;
+  --color-primary-dark: #0F172A;
+  --color-brand-navy: #0F2744;
 
-  --color-success: #218739;
-  --color-success-bg: #EAF7ED;
-  --color-warning: #A66A00;
-  --color-warning-bg: #FFF7E6;
-  --color-error: #C83B3B;
-  --color-error-bg: #FDEEEE;
-  --color-info: #2563A8;
-  --color-info-bg: #EDF5FF;
+  --color-success: #16A34A;
+  --color-success-bg: #F0FDF4;
+  --color-warning: #D97706;
+  --color-warning-bg: #FFFBEB;
+  --color-error: #DC2626;
+  --color-error-bg: #FEF2F2;
+  --color-info: #0284C7;
+  --color-info-bg: #F0F9FF;
 }
 
 :root {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Google Sans Text", "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color-scheme: light;
+  letter-spacing: -0.01em;
+}
+
+h1, h2, h3, h4, h5, h6, button, .font-heading {
+  font-family: "Google Sans", "Google Sans Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 body {
@@ -43,20 +49,26 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom scrollbar for clean UI */
+/* Minimalist slim scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D1D5DB;
+  background: #CBD5E1;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #8A919C;
+  background: #94A3B8;
+}
+
+/* Smooth focus styles */
+:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 1px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -69,13 +81,24 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
 @media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+
   body {
     background: #FFFFFF !important;
     color: #000000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
-  .no-print {
+  .no-print,
+  nav,
+  aside,
+  header {
     display: none !important;
   }
 
@@ -88,7 +111,101 @@ body {
     border: none !important;
   }
 
+  .autonomous-table,
+  .autonomous-table th,
+  .autonomous-table td {
+    border: 1px solid #000000 !important;
+    border-collapse: collapse !important;
+    color: #000000 !important;
+  }
+
+  .autonomous-row {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
   .page-break {
     page-break-before: always;
   }
+}
+
+.autonomous-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.autonomous-table th,
+.autonomous-table td {
+  border: 1px solid #000000;
+}
+
+/* 3D Card Flip Utilities */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+@keyframes lockShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.animate-lock-shake {
+  animation: lockShake 0.4s ease-in-out;
+}
+
+/* Smooth Flowing Blue Gradient Animations (Border, Background & Bar - No Text Gradient) */
+@keyframes blueGradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes bluePulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 16px -2px rgba(26, 115, 232, 0.45), 0 0 32px -4px rgba(56, 189, 248, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 28px 2px rgba(37, 99, 235, 0.55), 0 0 46px 0px rgba(56, 189, 248, 0.4);
+  }
+}
+
+.blue-gradient-border-animated,
+.gemini-gradient-border-animated {
+  background: linear-gradient(135deg, #1A73E8, #38BDF8, #2563EB, #60A5FA, #1D4ED8, #1A73E8);
+  background-size: 300% 300%;
+  animation: blueGradientFlow 3.5s ease infinite, bluePulseGlow 3s ease-in-out infinite;
+}
+
+.blue-gradient-bg,
+.gemini-gradient-bg {
+  background: linear-gradient(135deg, #1A73E8, #2563EB, #38BDF8, #1D4ED8, #1A73E8);
+  background-size: 300% 300%;
+  animation: blueGradientFlow 3s ease infinite;
+}
+
+.blue-gradient-bar,
+.gemini-gradient-bar {
+  background: linear-gradient(90deg, #1A73E8, #38BDF8, #2563EB, #60A5FA, #1A73E8);
+  background-size: 200% 100%;
+  animation: blueGradientFlow 2s linear infinite;
 }
